@@ -11,6 +11,7 @@ use src\app\repository\LocationRepository;
 use src\app\repository\UserRepository;
 use src\app\view\admin\AdminCourse;
 use src\app\view\admin\AdminCourseSessionEdit;
+use src\app\view\admin\AdminCourseCreate;
 use DateTime;
 
 class CourseController {
@@ -31,17 +32,33 @@ class CourseController {
      * @return Response
      * Shows a page with editing choices for a Course
      */
-    public function adminCourseSite(Request $request, $id):Response{
-        $course = $this->showCourse($id);
-        $session = $this->listAllSessions($id);
-        $view = new AdminCourseSessionEdit();
-        $data = [
-            "course" => $course,
-            "session" => $session
-        ];
-        $view->setData($data); 
-        return new Response($view->render());
+    public function adminEditCourseSite(Request $request, $id): Response {
+    $course = $this->showCourse($id);
+    $session = $this->listAllSessions($id);
+    $view = new AdminCourseSessionEdit();
+    $data = [
+        "course" => $course,
+        "session" => $session
+    ];
+    $view->setData($data);
+    return new Response($view->render());
     }
+
+    /**
+     * Summary of adminCreateCourseSite
+     * @return Response
+     */
+    public function adminCreateCourseSite ():Response{
+        $trainers = (new CourseSessionRepository())->getAllTrainers();
+        $locations = (new CourseSessionRepository())->getAllLocations();
+
+        $view = new AdminCourseCreate();
+        $view->setData([
+            'trainers'  => $trainers,
+            'locations' => $locations,
+        ]);
+        return new Response($view->render());
+    } 
         
     
     /**
@@ -51,24 +68,24 @@ class CourseController {
     public function createCourse(Request $request) {
         $title       = trim($request->request->get('title', ''));
         $description = trim($request->request->get('description', ''));
-
+        
         $course = new Course(0, $title, $description, true, []);
         (new CourseRepository())->save($course);
-        return new RedirectResponse('/course_management/public/index.php/admin');
+        return new RedirectResponse('/course_management/public/index.php/admin/course');
     }
 
     /**
      * Summary of editCourse()
      * possibility to change Values in a Course
      */
-    public function editCourse(Request $request){
-            $id          = (int) ($request->request->get('edit_id'));
+    public function editCourse(Request $request, $id){
+            $id          = (int) $id;
             $title       = trim($request->request->get('title'));
             $description = trim($request->request->get('description'));
             
             $course = new Course($id, $title, $description, true, []);
             (new CourseRepository())->update($course);
-            return new RedirectResponse('/course_management/public/index.php/admin/course/{id}');
+            return new RedirectResponse('/course_management/public/index.php/admin/course/edit/' . $id);   
     }
 
     /**
@@ -76,10 +93,10 @@ class CourseController {
      * deletes a course
      */
     public function deleteCourse(Request $request):Response{
-            (new CourseRepository())->delete((int) ($request->request->get('delete_id')));
-            return new RedirectResponse('/admin/course');
+        (new CourseRepository())->delete((int) ($request->request->get('delete_id')));
+        return new RedirectResponse('/course_management/public/index.php/admin/course');
     }
-
+    
     /**
      * Summary of listAllCourses
      * lists all Courses from the database

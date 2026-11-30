@@ -185,7 +185,38 @@ class CourseSessionRepository {
             );
         }
         return null;
+    }
+    
 
+
+    /**
+     * Summary of getAllTrainers
+     * @return array
+     */
+    public function getAllTrainers(): array {
+        $pdo = $this->db->getConnection();
+        $stmt = $pdo->prepare(
+            "SELECT u.id, u.firstname, u.lastname 
+            FROM users u
+            INNER JOIN roles r ON u.role_id = r.id
+            WHERE r.name = :role AND u.state = 1"
+        );
+        $stmt->execute([':role' => 'trainer']);
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+
+    
+    /**
+     * Summary of getAllLocations
+     * @return array
+     */
+    public function getAllLocations(): array {
+    $pdo = $this->db->getConnection();
+    $stmt = $pdo->query("SELECT id, name FROM locations WHERE state = 1");
+
+    return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
 

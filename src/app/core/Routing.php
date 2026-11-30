@@ -26,20 +26,28 @@ class Routing{
         $routes->add('admin/course', new Route('/admin/course', [
             '_controller' => [CourseController::class, 'adminListCourseSite']
         ], methods: ['GET', 'POST']));
-        
-        $routes->add('admin/course/delete', new Route('/admin/course/delete/{id}', [
-            '_controller' => [CourseController::class, 'deleteCourse']
-        ], methods: ['GET', 'POST']));
 
+        $routes->add('admin/course/create', new Route('/admin/create', [
+            '_controller' => [CourseController::class, 'adminCreateCourseSite']
+        ], methods: ['GET']));
+
+        $routes->add('admin/course/create/save', new Route('/admin/create/save', [
+            '_controller' => [CourseController::class, 'createCourse']
+        ], methods: ['POST']));
         
+        $routes->add('admin/course/delete', new Route('/admin/course/delete', [
+            '_controller' => [CourseController::class, 'deleteCourse']
+        ], methods: ['POST']));
         
         $routes->add('admin/course/edit', new Route('/admin/course/edit/{id}', [
-        '_controller' => [CourseController::class, 'adminCourseSite']
+            '_controller' => [CourseController::class, 'adminEditCourseSite']
         ], methods: ['GET']));
 
         $routes->add('admin/course/edit/save', new Route('/admin/course/save/{id}', [
-        '_controller' => [CourseController::class, 'adminCourseSite']
+        '_controller' => [CourseController::class, 'editCourse']
         ], methods: ['POST']));
+
+
 
 
         //USER

@@ -7,6 +7,11 @@
     <div>
         <h2>Alle Kurse:</h2>
     </div>
+    <div>
+        <a href="create">
+            <button type="button">Kurs erstellen</button>
+        </a>
+    </div>
 
     <div>
         <table>
@@ -22,9 +27,11 @@
                             <td>{{ course.state ? 'Aktiv' : 'Inaktiv' }}</td>
                             <th>Aktionen:</th>
                             <td>
+
                                 <a href="course/edit/{{ course.id }}">
                                     <button type="button">Bearbeiten</button>
                                 </a>
+
                                 <form action="course/delete" method="post" onsubmit="return confirm('Kurs wirklich löschen?');">
                                     <input type="hidden" name="delete_id" value="{{ course.id }}">
                                     <button type="submit">Löschen</button>

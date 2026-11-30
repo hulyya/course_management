@@ -1,8 +1,10 @@
 <?php
 namespace src\app\view;
 
+use src\app\core\FlashMessage;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
+use Twig\TwigFunction;
 
 
 class Template{
