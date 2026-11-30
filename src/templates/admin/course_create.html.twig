@@ -8,54 +8,42 @@
             <div>
                 <h2>Kurs erstellen</h2>
             </div>
+            <form action="/course_management/public/index.php/admin/create/save" method="POST">
+                <label for="title">Titel:</label>
+                <input type="text" id="title" name="title" required>
+                <label for="description">Beschreibung:</label>
+                <input type="text" id="description" name="description" required>
+                <label for="status">Status:</label>
+                <input type="checkbox" id="status" name="status" value="1">
+          
+                <h2>Sessions hinzufügen</h2>
             
-            <div>
-                <form action="/course_management/public/index.php/admin/create/save" method="POST">
-                    <label for="title">Titel:</label>
-                    <input type="text" id="title" name="title" required>
-                    <label for="description">Beschreibung:</label>
-                    <input type="text" id="description" name="description" required>
-                    <label for="status">Status:</label>
-                    <input type="checkbox" id="status" name="status" value="1">
-                    <button type="submit">Kurs speichern</button>
-                </form>
-            </div>
+                <label>Startzeit:</label>
+                <input type="datetime-local" name="start_time" required>
 
-            <div>
-                <div>
-                    <h2>Sessions hinzufügen</h2>
-                </div>
-                <div>
-                    <form action="/course_management/public/index.php/admin/session/create" method="POST">
-                        <label>Startzeit:</label>
-                        <input type="datetime-local" name="start_time" required>
+                <label>Endzeit:</label>
+                <input type="datetime-local" name="end_time" required>
 
-                        <label>Endzeit:</label>
-                        <input type="datetime-local" name="end_time" required>
+                <label>Trainer:</label>
+                <select name="trainer_id" required>
+                    {% for trainer in data.trainers %}
+                        <option value="{{ trainer.id }}">
+                            {{ trainer.firstname }} {{ trainer.lastname }}
+                        </option>
+                    {% endfor %}
+                </select>
 
-                        <label>Trainer:</label>
-                        <select name="trainer_id" required>
-                            {% for trainer in data.trainers %}
-                                <option value="{{ trainer.id }}">
-                                    {{ trainer.firstname }} {{ trainer.lastname }}
-                                </option>
-                            {% endfor %}
-                        </select>
+                <label>Ort:</label>
+                <select name="location_id" required>
+                    {% for location in data.locations %}
+                        <option value="{{ location.id }}">
+                            {{ location.name }}
+                        </option>
+                    {% endfor %}
+                </select>
 
-                        <label>Ort:</label>
-                        <select name="location_id" required>
-                            {% for location in data.locations %}
-                                <option value="{{ location.id }}">
-                                    {{ location.name }}
-                                </option>
-                            {% endfor %}
-                        </select>
-
-
-                        <button type="submit">Session speichern</button>
-                    </form>
-                </div>
-            </div>
+                <button type="submit">Kurs speichern</button>
+            </form>
         </div>
     </div>
 {% endblock %}

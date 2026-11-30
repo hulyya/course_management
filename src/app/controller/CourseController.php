@@ -12,8 +12,6 @@ use src\app\repository\UserRepository;
 use src\app\view\admin\AdminCourse;
 use src\app\view\admin\AdminCourseSessionEdit;
 use src\app\view\admin\AdminCourseCreate;
-use DateTime;
-
 class CourseController {
     /**
      * Summary of adminListCourseSite
@@ -38,7 +36,9 @@ class CourseController {
     $view = new AdminCourseSessionEdit();
     $data = [
         "course" => $course,
-        "session" => $session
+        "session" => $session,
+        "trainers"  => (new CourseSessionRepository())->getAllTrainers(),
+        "locations" => (new CourseSessionRepository())->getAllLocations()
     ];
     $view->setData($data);
     return new Response($view->render());
@@ -68,9 +68,21 @@ class CourseController {
     public function createCourse(Request $request) {
         $title       = trim($request->request->get('title', ''));
         $description = trim($request->request->get('description', ''));
-        
+
         $course = new Course(0, $title, $description, true, []);
-        (new CourseRepository())->save($course);
+        $data = new CourseRepository();
+        $data->save($course);
+        $courseObj = $data->getCourseById($data->getLastCourseId());
+
+        $session = new CourseSession(
+            0,
+            new \DateTime(trim($request->request->get('start_time'))),
+            new \DateTime(trim($request->request->get('end_time'))),
+            (new UserRepository())->getUserById($request->request->getInt('trainer_id')),
+            (new LocationRepository())->getLocationById($request->request->getInt('location_id')),
+            $courseObj
+        );
+        (new CourseSessionRepository())->save($session);
         return new RedirectResponse('/course_management/public/index.php/admin/course');
     }
 
@@ -85,8 +97,21 @@ class CourseController {
             
             $course = new Course($id, $title, $description, true, []);
             (new CourseRepository())->update($course);
-            return new RedirectResponse('/course_management/public/index.php/admin/course/edit/' . $id);   
+            $courseObj = (new CourseRepository())->getCourseById($id);
+
+    foreach ($request->request->all('sessions') as $sessionId => $s) {
+        $session = new CourseSession(
+            (int) $sessionId,
+            new \DateTime($s['start_time']),
+            new \DateTime($s['end_time']),
+            (new UserRepository())->getUserById((int) $s['trainer_id']),
+            (new LocationRepository())->getLocationById((int) $s['location_id']),
+            $courseObj
+        );
+        (new CourseSessionRepository())->update($session);
     }
+    return new RedirectResponse('/course_management/public/index.php/admin/course/edit/' . $id);
+}
 
     /**
      * Summary of deleteCourse()
@@ -96,7 +121,7 @@ class CourseController {
         (new CourseRepository())->delete((int) ($request->request->get('delete_id')));
         return new RedirectResponse('/course_management/public/index.php/admin/course');
     }
-    
+
     /**
      * Summary of listAllCourses
      * lists all Courses from the database
@@ -122,42 +147,20 @@ class CourseController {
     /**
      * Summary of createSession
      * @param Request $request
-     * @return array{"end_time": string, location: int, locations: array, "start_time": string, trainer: int, trainers: array}
+     * @return RedirectResponse
      */
-    public function createSession(Request $request){
-        $trainers = (new UserRepository())->getAllTrainer();
-        $locations = (new LocationRepository())->getAllLocations();
-        $formData = [
-            'start_time' => '',
-            'end_time'   => '',
-            'trainer'    => 0,
-            'location'   => 0,
-            'trainers'   => $trainers,
-            'locations'  => $locations
-        ];
-        if ($request->isMethod('POST')) {
-            $start_time = trim($request->request->get('start_time'));
-            $end_time   = trim($request->request->get('end_time'));
-            $trainer    = $request->request->getInt('trainer');
-            $location   = $request->request->getInt('location');
-            $courseId   = $request->request->getInt('courseId');
-            
-            $formData['start_time'] = $start_time;
-            $formData['end_time']   = $end_time;
-            $formData['trainer']    = $trainer;
-            $formData['location']   = $location;
+    public function createSession(Request $request): Response {
+        $startObj    = new \DateTime(trim($request->request->get('start_time')));
+        $endObj      = new \DateTime(trim($request->request->get('end_time')));
+        $trainerObj  = (new UserRepository())->getUserById($request->request->getInt('trainer_id'));
+        $locationObj = (new LocationRepository())->getLocationById($request->request->getInt('location_id'));
+        $courseId    = $request->request->getInt('courseId');
+        $courseObj   = (new CourseRepository())->getCourseById($courseId);
 
-            $id          = 0;
-            $startObj    = new \DateTime($start_time);
-            $endObj      = new \DateTime($end_time);
-            $trainerObj  = (new UserRepository())->getUserById($trainer);
-            $locationObj = (new LocationRepository())->getLocationById($location);
-            $courseObj   = (new CourseRepository())->getCourseById($courseId);
+        $session = new CourseSession(0, $startObj, $endObj, $trainerObj, $locationObj, $courseObj);
+        (new CourseSessionRepository())->save($session);
 
-            $session = new CourseSession($id, $startObj, $endObj, $trainerObj, $locationObj, $courseObj);
-            (new CourseSessionRepository())->save($session);
-        }
-        return $formData;
+        return new RedirectResponse('/course_management/public/index.php/admin/course/edit/' . $courseId);
     }
 
     /**

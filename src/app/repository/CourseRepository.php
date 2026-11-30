@@ -37,6 +37,18 @@ class CourseRepository {
 
 
     /**
+     * Summary of getLastCourseId
+     * @return int
+     */
+    public function getLastCourseId(): int {
+    $pdo  = $this->db->getConnection();
+    $stmt = $pdo->query("SELECT MAX(id) FROM courses");
+    return (int) $stmt->fetchColumn();
+    }
+
+
+
+    /**
      * Summary of load
      * @return array<Course> returns an array of courses from the database
      */

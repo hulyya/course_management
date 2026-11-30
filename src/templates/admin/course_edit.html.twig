@@ -2,72 +2,53 @@
 
 {% block title %}Kursbearbearbeitung{% endblock %}
 
-{% block body %} 
+{% block body %}
     <div>
-        <div>
-            <div>
-                <h2>Kurs bearbeiten: </h2>  
-            </div>
-            
-            <div>
-                <h2>Kurs bearbeiten:</h2>
+        <h2>Kurs bearbeiten:</h2>
 
-                <form action="/course_management/public/index.php/admin/course/save/{{ data.course.id }}" method="POST">
+        <form action="/course_management/public/index.php/admin/course/save/{{ data.course.id }}" method="POST">
 
-                    <label>Titel:</label>
-                    <input type="text" name="title" value="{{ data.course.title }}">
+            <label>Titel:</label>
+            <input type="text" name="title" value="{{ data.course.title }}">
 
-                    <label>Beschreibung:</label>
-                    <input type="text" name="description" value="{{ data.course.description }}">
+            <label>Beschreibung:</label>
+            <input type="text" name="description" value="{{ data.course.description }}">
 
-                    <button type="submit">Speichern</button>
-                </form>
-            </div>
-        </div>
-        
-        <div>
-            {% if data.session is empty %}
+            <h2>Sessions bearbeiten:</h2>
 
-                <p>Für diesen Kurs gibt es in der Datenbank noch keine Sessions.</p>
-                <button>Session erstellen</button>
+            {% for session in data.session %}
+                <div>
+                    <label>Startzeit:</label>
+                    <input type="datetime-local" name="sessions[{{ session.id }}][start_time]"
+                           value="{{ session.startTime|date('Y-m-d') ~ 'T' ~ session.startTime|date('H:i') }}">
 
+                    <label>Endzeit:</label>
+                    <input type="datetime-local" name="sessions[{{ session.id }}][end_time]"
+                           value="{{ session.endTime|date('Y-m-d') ~ 'T' ~ session.endTime|date('H:i') }}">
+
+                    <label>Trainer:</label>
+                    <select name="sessions[{{ session.id }}][trainer_id]">
+                        {% for trainer in data.trainers %}
+                            <option value="{{ trainer.id }}" {{ trainer.id == session.trainer.id ? 'selected' }}>
+                                {{ trainer.firstname }} {{ trainer.lastname }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <label>Ort:</label>
+                    <select name="sessions[{{ session.id }}][location_id]">
+                        {% for location in data.locations %}
+                            <option value="{{ location.id }}" {{ location.id == session.location.id ? 'selected' }}>
+                                {{ location.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
             {% else %}
+                <p>Für diesen Kurs gibt es noch keine Sessions.</p>
+            {% endfor %}
 
-            {%  for session in data.session %}
-
-            <h2>Sessions bearbeiten: </h2>
-
-            <form>
-
-                <label>Startzeit:</label>
-                <input type="datetime-local" name="start_time" value="{{ session.startTime|date('d.m.Y H:i') }}">
-                <label>Endzeit:</label>
-                <input type="datetime-local" name="end_time" value="{{ session.endTime|date('d.m.Y H:i') }}">
-                
-                <label>Trainer:</label>
-                <select name="trainer_id">
-                    <option value="{{ session.trainer.id }}">
-                        {{ session.trainer.firstname }} {{ session.trainer.lastname }}
-                    </option>
-                </select>
-                <label>Ort:</label>
-                <select name="trainer_id">
-                    <option value="{{ session.location.id }}">
-                        {{ session.location.name }} 
-                    </option>
-                </select>
-
-            </form>
-
-
-            {%  endfor %}
-            {% endif %}
-        </div>
-
-        <div>
-            <button>Session hinzufügen</button>
-        </div>
-        
+            <button type="submit">Speichern</button>
+        </form>
     </div>
-
 {% endblock %}
