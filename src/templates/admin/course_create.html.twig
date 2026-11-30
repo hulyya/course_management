@@ -42,8 +42,38 @@
                     {% endfor %}
                 </select>
 
-                <button type="submit">Kurs speichern</button>
+                <div data-repeat-container="new_sessions"></div>
+                <div>
+                    <button type="button" data-repeat-add="new_sessions">Session hinzufügen</button>
+                    <button type="submit">Speichern</button>
+                </div>
             </form>
+
+            <template data-repeat-template="new_sessions">
+                <div>
+                    <label>Startzeit:</label>
+                    <input type="datetime-local" name="new_sessions[__i__][start_time]" required>
+
+                    <label>Endzeit:</label>
+                    <input type="datetime-local" name="new_sessions[__i__][end_time]" required>
+
+                    <label>Trainer:</label>
+                    <select name="new_sessions[__i__][trainer_id]" required>
+                        {% for trainer in data.trainers %}
+                            <option value="{{ trainer.id }}">{{ trainer.firstname }} {{ trainer.lastname }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <label>Ort:</label>
+                    <select name="new_sessions[__i__][location_id]" required>
+                        {% for location in data.locations %}
+                            <option value="{{ location.id }}">{{ location.name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="button" onclick="this.parentElement.remove()">Entfernen</button>
+                </div>
+            </template>
         </div>
     </div>
 {% endblock %}
