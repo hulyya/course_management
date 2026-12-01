@@ -13,6 +13,7 @@ use src\app\view\admin\AdminCourse;
 use src\app\view\admin\AdminCourseSessionEdit;
 use src\app\view\admin\AdminCourseCreate;
 class CourseController {
+    
     /**
      * Summary of adminListCourseSite
      * @return Response
@@ -26,9 +27,10 @@ class CourseController {
     }
 
     /**
-     * Summary of adminCourseSite
+     * Summary of adminEditCourseSite
+     * @param Request $request
+     * @param mixed $id
      * @return Response
-     * Shows a page with editing choices for a Course
      */
     public function adminEditCourseSite(Request $request, $id): Response {
     $course = $this->showCourse($id);
@@ -87,31 +89,46 @@ class CourseController {
     }
 
     /**
-     * Summary of editCourse()
-     * possibility to change Values in a Course
+     * Summary of editCourse
+     * @param Request $request
+     * @param mixed $id
+     * @return RedirectResponse
      */
     public function editCourse(Request $request, $id){
-            $id          = (int) $id;
-            $title       = trim($request->request->get('title'));
-            $description = trim($request->request->get('description'));
-            
-            $course = new Course($id, $title, $description, true, []);
-            (new CourseRepository())->update($course);
-            $courseObj = (new CourseRepository())->getCourseById($id);
+        $id          = (int) $id;
+        $title       = trim($request->request->get('title'));
+        $description = trim($request->request->get('description'));
+        $course = new Course($id, $title, $description, true, []);
+        (new CourseRepository())->update($course);
+        $courseObj = (new CourseRepository())->getCourseById($id);
+        $sessionRepo  = new CourseSessionRepository();
+        $userRepo     = new UserRepository();
+        $locationRepo = new LocationRepository();
 
-    foreach ($request->request->all('sessions') as $sessionId => $s) {
-        $session = new CourseSession(
-            (int) $sessionId,
-            new \DateTime($s['start_time']),
-            new \DateTime($s['end_time']),
-            (new UserRepository())->getUserById((int) $s['trainer_id']),
-            (new LocationRepository())->getLocationById((int) $s['location_id']),
-            $courseObj
-        );
-        (new CourseSessionRepository())->update($session);
+        foreach ($request->request->all('sessions') as $sessionId => $s) {
+            $session = new CourseSession(
+                (int) $sessionId,
+                new \DateTime($s['start_time']),
+                new \DateTime($s['end_time']),
+                (new UserRepository())->getUserById((int) $s['trainer_id']),
+                (new LocationRepository())->getLocationById((int) $s['location_id']),
+                $courseObj
+            );
+            (new CourseSessionRepository())->update($session);
+        }
+        foreach ($request->request->all('new_sessions') as $s) {
+            $newSession = new CourseSession(
+                0,
+                new \DateTime($s['start_time']),
+                new \DateTime($s['end_time']),
+                $userRepo->getUserById((int) $s['trainer_id']),
+                $locationRepo->getLocationById((int) $s['location_id']),
+                $courseObj
+            );
+            $sessionRepo->save($newSession);
+        }
+        return new RedirectResponse('/course_management/public/index.php/admin/course/edit/' . $id);
     }
-    return new RedirectResponse('/course_management/public/index.php/admin/course/edit/' . $id);
-}
 
     /**
      * Summary of deleteCourse()
@@ -139,9 +156,9 @@ class CourseController {
      * Summary of showCourse
      * shows a specific Course
      */
-    public function showCourse(int $id){
-        $courseRepositoryObject = (new CourseRepository())->getCourseById($id);
-        return $courseRepositoryObject;
+    private function showCourse(int $id){
+        $courseData = (new CourseRepository())->getCourseById($id);
+        return $courseData;
     }
 
     /**

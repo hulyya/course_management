@@ -6,7 +6,7 @@
     <div>
         <h2>Kurs bearbeiten:</h2>
 
-        <form action="/course_management/public/index.php/admin/course/save/{{ data.course.id }}" method="POST">
+        <form action="/course_management/public/index.php/admin/course/edit/save/{{ data.course.id }}" method="POST">
 
             <label>Titel:</label>
             <input type="text" name="title" value="{{ data.course.title }}">

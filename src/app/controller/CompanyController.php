@@ -1,6 +1,8 @@
 <?php
 namespace src\app\controller;
 
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use src\app\model\Company;
 use src\app\repository\CompanyRepository;
@@ -14,6 +16,13 @@ class CompanyController{
 
     }
 
+    public function adminCreateCompanySite(){
+
+    }
+
+    public function adminEditCompanySite(){
+
+    }
 
     /**
      * Summary of createCompany
@@ -39,6 +48,11 @@ class CompanyController{
 
             $company = new Company($id, true, $name, $contact_person, $contact_email);
             return (new CompanyRepository())->update($company);
+    }
+
+    public function deleteCompany(Request $request):Response{
+        (new CompanyRepository())->delete(($request->request->get('delete_id')));
+        return new RedirectResponse('/course_management/public/index.php/admin/company');
     }
 
     /**

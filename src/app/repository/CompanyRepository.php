@@ -65,6 +65,25 @@ class CompanyRepository {
 
 
     /**
+     * Summary of delete
+     * @param int $id
+     * @return bool
+     */
+    public function delete(int $id):bool{
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "DELETE FROM companies 
+                                 WHERE id = :id"
+                                );
+
+        return $stmt->execute ([
+            ':id' => $id
+        ]);
+    }
+
+
+
+    /**
      * Summary of update
      * @param Company $company
      * updates a company in the database

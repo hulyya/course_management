@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Benutzererstellung{% endblock %}
+
+{% block body %}
+<div>
+    <div>
+        <h2>Benutzer erstellen</h2>
+    </div>
+    
+    <form action="/course_management/public/index.php/admin/user/create/save" method="POST">
+            <label for="firstname">Vorname:</label>
+            <input type="text" id="firstname" name="firstname" required>
+            <label for="lastname">Nachname:</label>
+            <input type="text" id="lastname" name="lastname" required>
+            <label for="email">E-Mail:</label>
+            <input type="text" id="email" name="email" required>
+            <label>Rolle:</label>
+            <select name="role_id" required>
+                {% for role in data.role %}
+                    <option value="{{ role.id }}">
+                        {{ role.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <label>Firma:</label>
+            <select name="company_id" required>
+                {% for company in data.company %}
+                    <option value="{{ company.id }}">
+                        {{ company.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <label for="status">Status:</label>
+            <input type="checkbox" id="status" name="status" value="1">
+            <div>
+                <button type="submit">Speichern</button>
+            </div>
+    </form>
+
+</div>
+{% endblock %}

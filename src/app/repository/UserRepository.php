@@ -20,8 +20,7 @@ class UserRepository{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "INSERT INTO users 
-                                (id,
-                                state,
+                                (state,
                                 firstname, 
                                 lastname, 
                                 email, 
@@ -29,8 +28,7 @@ class UserRepository{
                                 role_id, 
                                 company_id) 
                                 VALUES 
-                                (:id,
-                                :state,
+                                (:state,
                                 :firstname, 
                                 :lastname, 
                                 :email, 
@@ -40,13 +38,12 @@ class UserRepository{
                                 );
                             
         return $stmt->execute ([
-            ':id'               =>$user->getId(),
-            ':state'            =>$user->getState(),
+            ':state'            => (int)$user->getState(),
             ':firstname'        => $user->getFirstname(),
             ':lastname'         => $user->getLastname(),
             ':email'            => $user->getEmail(),
             ':password_hash'    => $user->getPassword(),
-            ':role_id'          => $user->getRole(),
+            ':role_id'          => (int)$user->getRole(),
             ':company_id'       => $user->getCompany()->getId()
         ]);
     }

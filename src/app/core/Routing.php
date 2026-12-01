@@ -11,6 +11,7 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Exception\MethodNotAllowedException;
 use src\app\controller\CourseController;
 use src\app\controller\UserController;
+use src\app\controller\CompanyController;
 
 class Routing{
     public function start(Request $request):Response{
@@ -27,11 +28,11 @@ class Routing{
             '_controller' => [CourseController::class, 'adminListCourseSite']
         ], methods: ['GET', 'POST']));
 
-        $routes->add('admin/course/create', new Route('/admin/create', [
+        $routes->add('admin/course/create', new Route('/admin/course/create', [
             '_controller' => [CourseController::class, 'adminCreateCourseSite']
         ], methods: ['GET']));
 
-        $routes->add('admin/course/create/save', new Route('/admin/create/save', [
+        $routes->add('admin/course/create/save', new Route('/admin/course/create/save', [
             '_controller' => [CourseController::class, 'createCourse']
         ], methods: ['POST']));
         
@@ -43,17 +44,23 @@ class Routing{
             '_controller' => [CourseController::class, 'adminEditCourseSite']
         ], methods: ['GET']));
 
-        $routes->add('admin/course/edit/save', new Route('/admin/course/save/{id}', [
+        $routes->add('admin/course/edit/save', new Route('/admin/course/edit/save/{id}', [
         '_controller' => [CourseController::class, 'editCourse']
         ], methods: ['POST']));
-
-
 
 
         //USER
         $routes->add('admin/user', new Route('/admin/user', [
         '_controller' => [UserController::class, 'adminUserSite']
         ], methods: ['GET', 'POST']));
+        
+        $routes->add('/admin/user/create', new Route('/admin/user/create', [
+            '_controller' => [UserController::class, 'adminCreateUserSite']
+        ], methods: ['GET']));
+
+        $routes->add('/admin/user/create/save', new Route('/admin/user/create/save', [
+            '_controller' => [UserController::class, 'createUser']
+        ], methods: ['POST']));
 
         $routes->add('admin/user/delete', new Route('/admin/user/delete', [
         '_controller' => [UserController::class, 'deleteUser']
@@ -61,9 +68,39 @@ class Routing{
 
 
         $routes->add('admin/user/edit', new Route('/admin/user/edit/{id}', [
-        '_controller' => [UserController::class, 'adminUserSite']
+        '_controller' => [UserController::class, 'adminEditUserSite']
         ], methods: ['GET']));
 
+        $routes->add('admin/course/edit/save', new Route('/admin/user/edit/save/{id}', [
+        '_controller' => [UserController::class, 'editUser']
+        ], methods: ['POST']));
+
+
+        //COMPANY
+        $routes->add('admin/company', new Route('/admin/company', [
+        '_controller' => [CompanyController::class, 'adminCompanySite']
+        ], methods: ['GET', 'POST']));
+        
+        $routes->add('/admin/company/create', new Route('/admin/company/create', [
+            '_controller' => [CompanyController::class, 'adminCreateCompanySite']
+        ], methods: ['GET']));
+
+        $routes->add('/admin/company/create/save', new Route('/admin/company/create/save', [
+            '_controller' => [CompanyController::class, 'createCompany']
+        ], methods: ['POST']));
+
+        $routes->add('admin/company/delete', new Route('/admin/company/delete', [
+        '_controller' => [CompanyController::class, 'deleteUser']
+        ], methods: ['POST']));
+
+
+        $routes->add('admin/company/edit', new Route('/admin/company/edit/{id}', [
+        '_controller' => [CompanyController::class, 'adminEditUserSite']
+        ], methods: ['GET']));
+
+        $routes->add('admin/company/edit/save', new Route('/admin/company/edit/save/{id}', [
+        '_controller' => [CompanyController::class, 'editUser']
+        ], methods: ['POST']));
 
         
 
