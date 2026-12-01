@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Raumverwaltung{% endblock %}
+
+{% block body %}
+    <div>
+        <a href="location/create">
+            <button type="button">Raum hinzufügen</button>
+        </a>
+    </div>
+    <div>
+        <table>
+            <tbody>
+                {% for location in data %}
+                    <tr>
+                        <th>Name:</th>
+                        <td>{{ location.name }}</td>
+                        <th>Straße:</th>
+                        <td>{{ location.street }}</td>
+                        <th>Stadt:</th>
+                        <td>{{ location.city }}</td>
+                        <th>Zimmer:</th>
+                        <td>{{ location.room }}</td>
+                        <th>Kapazität:</th>
+                        <td>{{ location.capacity }}</td>
+                        <th>Status:</th>
+                        <td>{{ location.state ? 'Aktiv' : 'Inaktiv' }}</td>
+
+                        <th>Aktionen:</th>
+                        <td>
+                            <a href="location/edit/{{ location.id }}">
+                                <button type="button">Bearbeiten</button>
+                            </a>
+                            <form action="location/delete" method="post" onsubmit="return confirm('Benutzer wirklich löschen?')">
+                                <input type="hidden" name="delete_id" value="{{ location.id }}">
+                                <button type="submit">Löschen</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

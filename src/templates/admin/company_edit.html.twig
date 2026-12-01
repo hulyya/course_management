@@ -17,7 +17,7 @@
             <input type="text" id="contact_email" name="contact_email" value="{{ data.company.contactEmail }}">
             <label for="status">Status:</label>
             <input type="checkbox" id="status" name="status" value="1" 
-                {% if data.user.state %}
+                {% if data.company.state %}
                     checked
                 {% endif %}>
             <div>

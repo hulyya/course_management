@@ -15,16 +15,18 @@ class LocationRepository {
      * @param mixed $location
      * saves a location to the database
      */
-    public function save(Location $location){
+    public function save(Location $location): bool {
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "INSERT INTO locations  
-                                (name, 
+                                (state,
+                                name, 
                                 street, 
                                 city, 
                                 room, 
                                 capacity) 
                                 VALUES 
+                                (:state,
                                 :name, 
                                 :street, 
                                 :city, 
@@ -33,6 +35,7 @@ class LocationRepository {
                                 );
 
         return $stmt->execute([
+            ':state'    => (int) $location->getState(),
             ':name'     => $location->getName(),
             ':street'   => $location->getStreet(),
             ':city'     => $location->getCity(),
@@ -52,7 +55,8 @@ class LocationRepository {
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "SELECT 
-                                id,     
+                                id,
+                                state,     
                                 name, 
                                 street, 
                                 city, 

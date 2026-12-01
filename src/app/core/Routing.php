@@ -12,6 +12,7 @@ use Symfony\Component\Routing\Exception\MethodNotAllowedException;
 use src\app\controller\CourseController;
 use src\app\controller\UserController;
 use src\app\controller\CompanyController;
+use src\app\controller\LocationController;
 
 class Routing{
     public function start(Request $request):Response{
@@ -71,7 +72,7 @@ class Routing{
         '_controller' => [UserController::class, 'adminEditUserSite']
         ], methods: ['GET']));
 
-        $routes->add('admin/course/edit/save', new Route('/admin/user/edit/save/{id}', [
+        $routes->add('admin/user/edit/save', new Route('/admin/user/edit/save/{id}', [
         '_controller' => [UserController::class, 'editUser']
         ], methods: ['POST']));
 
@@ -102,6 +103,32 @@ class Routing{
         '_controller' => [CompanyController::class, 'editCompany']
         ], methods: ['POST']));
 
+
+        //LOCATION
+        $routes->add('admin/location', new Route('/admin/location', [
+        '_controller' => [LocationController::class, 'adminLocationSite']
+        ], methods: ['GET', 'POST']));
+        
+        $routes->add('/admin/location/create', new Route('/admin/location/create', [
+            '_controller' => [LocationController::class, 'adminCreateLocationSite']
+        ], methods: ['GET']));
+
+        $routes->add('/admin/location/create/save', new Route('/admin/location/create/save', [
+            '_controller' => [LocationController::class, 'createLocation']
+        ], methods: ['POST']));
+
+        $routes->add('admin/location/delete', new Route('/admin/location/delete', [
+        '_controller' => [LocationController::class, 'deleteLocation']
+        ], methods: ['POST']));
+
+
+        $routes->add('admin/location/edit', new Route('/admin/location/edit/{id}', [
+        '_controller' => [LocationController::class, 'adminEditLocationSite']
+        ], methods: ['GET']));
+
+        $routes->add('admin/location/edit/save', new Route('/admin/location/edit/save/{id}', [
+        '_controller' => [LocationController::class, 'editLocation']
+        ], methods: ['POST']));
         
 
         $context = new RequestContext();
