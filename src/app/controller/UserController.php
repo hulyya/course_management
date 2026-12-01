@@ -25,6 +25,22 @@ class UserController{
     }
 
     /**
+     * Summary of adminCreateUserSite
+     * @return Response
+     */
+    public function adminCreateUserSite(){
+        $company = (new CompanyRepository())->getAllCompanies();
+        $role = (new UserRepository())->getAllRoles();
+
+        $view = new AdminUserCreate();
+        $view->setData([
+            'role' => $role,
+            'company' => $company
+        ]);
+        return new Response($view->render());
+    }
+
+    /**
      * Summary of adminEditUserSite
      * @param Request $request
      * @param mixed $id
@@ -39,22 +55,6 @@ class UserController{
             "company" => (new CompanyRepository())->getAllCompanies()
         ]; 
         $view->setData($data);
-        return new Response($view->render());
-    }
-
-    /**
-     * Summary of adminCreateUserSite
-     * @return Response
-     */
-    public function adminCreateUserSite(){
-        $company = (new CompanyRepository())->getAllCompanies();
-        $role = (new UserRepository())->getAllRoles();
-
-        $view = new AdminUserCreate();
-        $view->setData([
-            'role' => $role,
-            'company' => $company
-        ]);
         return new Response($view->render());
     }
 
@@ -139,8 +139,7 @@ class UserController{
      * @return array
      */
     private function listAllUsers(){
-        $userList = (new UserRepository())->load();
-        return $userList;
+        return (new UserRepository())->load();
     }
 
     /**
@@ -149,8 +148,7 @@ class UserController{
      * @return User|null
      */
     private function showUser(int $id){
-        $userData = (new UserRepository())->getUserById($id);
-        return $userData;
+        return (new UserRepository())->getUserById($id);
     }
 }
 ?>

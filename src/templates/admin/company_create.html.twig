@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Firmaerstellung{% endblock %}
+
+{% block body %}
+<div>
+    <div>
+        <h2>Firma erstellen</h2>
+    </div>
+    
+    <form action="/course_management/public/index.php/admin/company/create/save" method="POST">
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" required>
+            <label for="contact_person">Kontaktperson:</label>
+            <input type="text" id="contact_person" name="contact_person" required>
+            <label for="contact_email">E-Mail der Kontaktperson::</label>
+            <input type="text" id="contact_email" name="contact_email" required>
+            <label for="status">Status:</label>
+            <input type="checkbox" id="status" name="status" value="1">
+            <div>
+                <button type="submit">Speichern</button>
+            </div>
+    </form>
+
+</div>
+{% endblock %}

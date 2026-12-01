@@ -90,16 +90,16 @@ class Routing{
         ], methods: ['POST']));
 
         $routes->add('admin/company/delete', new Route('/admin/company/delete', [
-        '_controller' => [CompanyController::class, 'deleteUser']
+        '_controller' => [CompanyController::class, 'deleteCompany']
         ], methods: ['POST']));
 
 
         $routes->add('admin/company/edit', new Route('/admin/company/edit/{id}', [
-        '_controller' => [CompanyController::class, 'adminEditUserSite']
+        '_controller' => [CompanyController::class, 'adminEditCompanySite']
         ], methods: ['GET']));
 
         $routes->add('admin/company/edit/save', new Route('/admin/company/edit/save/{id}', [
-        '_controller' => [CompanyController::class, 'editUser']
+        '_controller' => [CompanyController::class, 'editCompany']
         ], methods: ['POST']));
 
         

@@ -27,6 +27,22 @@ class CourseController {
     }
 
     /**
+     * Summary of adminCreateCourseSite
+     * @return Response
+     */
+    public function adminCreateCourseSite ():Response{
+        $trainers = (new CourseSessionRepository())->getAllTrainers();
+        $locations = (new CourseSessionRepository())->getAllLocations();
+
+        $view = new AdminCourseCreate();
+        $view->setData([
+            'trainers'  => $trainers,
+            'locations' => $locations,
+        ]);
+        return new Response($view->render());
+    } 
+
+    /**
      * Summary of adminEditCourseSite
      * @param Request $request
      * @param mixed $id
@@ -45,23 +61,6 @@ class CourseController {
     $view->setData($data);
     return new Response($view->render());
     }
-
-    /**
-     * Summary of adminCreateCourseSite
-     * @return Response
-     */
-    public function adminCreateCourseSite ():Response{
-        $trainers = (new CourseSessionRepository())->getAllTrainers();
-        $locations = (new CourseSessionRepository())->getAllLocations();
-
-        $view = new AdminCourseCreate();
-        $view->setData([
-            'trainers'  => $trainers,
-            'locations' => $locations,
-        ]);
-        return new Response($view->render());
-    } 
-        
     
     /**
      * Summary of createCourse()

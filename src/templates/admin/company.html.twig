@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Firmenverwaltung{% endblock %}
+
+{% block body %}
+    <div>
+        <a href="company/create">
+            <button type="button">Firma hinzufügen</button>
+        </a>
+    </div>
+    <div>
+        <table>
+            <tbody>
+                {% for company in data %}
+                    <tr>
+                        <th>Name:</th>
+                        <td>{{ company.name }}</td>
+                        <th>Kontaktperson:</th>
+                        <td>{{ company.contactPerson }}</td>
+                        <th>E-Mail der Kontaktperson:</th>
+                        <td>{{ company.contactEmail }}</td>
+                        <th>Status:</th>
+                        <td>{{ company.state ? 'Aktiv' : 'Inaktiv' }}</td>
+
+                        <th>Aktionen:</th>
+                        <td>
+                            <a href="company/edit/{{ company.id }}">
+                                <button type="button">Bearbeiten</button>
+                            </a>
+                            <form action="company/delete" method="post" onsubmit="return confirm('Benutzer wirklich löschen?')">
+                                <input type="hidden" name="delete_id" value="{{ company.id }}">
+                                <button type="submit">Löschen</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
