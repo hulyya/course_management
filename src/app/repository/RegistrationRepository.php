@@ -100,5 +100,34 @@ class RegistrationRepository{
             ':cancellation_reason'  => $registration->getCancellationReason()
         ]);
     }
+
+    public function loadBySessionId(int $sessionId):array{
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "SELECT
+                                id,
+                                user_id,
+                                session_id,
+                                registration_state,
+                                cancelled_at,
+                                cancellation_reason
+                                FROM registrations
+                                WHERE session_id = :session_id
+                                ");
+        
+        $stmt->execute(['session_id' => $sessionId]);
+        $registrations = [];
+        while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+            $registrations[] = new Registration(
+                $data['id'], 
+                $data['user_id'],
+                $data['registration_state'],
+                $data['session_id'], 
+                $data['cancelled_at'],
+                $data['cancellation_reason']
+            );
+        }
+        return $registrations;
+    }
 }
 ?>

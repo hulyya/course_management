@@ -25,12 +25,6 @@
                                 <td>{{ course.title }}</td>
                                 <th>Beschreibung:</th>
                                 <td>{{ course.description }}</td>
-                                <th>Aktionen:</th>
-                                <td>
-                                    <a href="course/details/{{ course.id }}">
-                                        <button type="button">Detailansicht</button>
-                                    </a>
-                                </td>
                             </tr>
 
                             {% for session in data|filter(s => s.course.id == course.id) %}
@@ -47,6 +41,12 @@
                                     <td>{{ session.location.city }}</td>
                                     <th>Raumkapazität:</th>
                                     <td>{{ session.location.capacity }}</td>
+                                    <th>Aktionen:</th>
+                                    <td>
+                                        <a href="/course_management/public/index.php/trainer/course/details/{{ session.id }}">
+                                            <button type="button">Detailansicht</button>
+                                        </a>
+                                    </td>
                                 </tr>
                             {% endfor %}
                         {% endif %}

@@ -193,6 +193,33 @@ class CourseSessionRepository {
         }
         return null;
     }
+
+
+
+    public function getCourseSessionById(int $id): ?CourseSession {
+    $pdo  = $this->db->getConnection();
+    $stmt = $pdo->prepare(
+        "SELECT *
+         FROM course_sessions
+         WHERE id = :id"
+    );
+
+    $stmt->execute([
+        'id' => $id
+    ]);
+    $data = $stmt->fetch(\PDO::FETCH_ASSOC);
+    if ($data) {
+        return new CourseSession(
+            (int) $data['id'],
+            new \DateTime($data['start_time']),
+            new \DateTime($data['end_time']),
+            (new UserRepository())->getUserById((int) $data['trainer_id']),
+            (new LocationRepository())->getLocationById((int) $data['location_id']),
+            (new CourseRepository())->getCourseById((int) $data['course_id'])
+        );
+    }
+    return null;
+    }
     
 
 
