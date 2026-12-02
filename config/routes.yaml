@@ -39,8 +39,8 @@ employee:
         _roles: [employee]
         
 
-# trainer:
-#     resource: trainer/course.yaml
-#     prefix: /trainer
-#     defaults:
-#         _roles: [trainer]
+trainer:
+    resource: trainer/course.yaml
+    prefix: /trainer
+    defaults:
+        _roles: [trainer]

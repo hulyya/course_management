@@ -3,10 +3,11 @@ namespace src\app\controller;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\RedirectResponse;
-use src\app\repository\CourseRepository;
-use src\app\model\Course;
-use src\app\repository\CourseSessionRepository;
+
 use src\app\model\CourseSession;
+use src\app\model\Course;
+use src\app\repository\CourseRepository;
+use src\app\repository\CourseSessionRepository;
 use src\app\repository\LocationRepository;
 use src\app\repository\UserRepository;
 use src\app\view\admin\AdminCourse;
@@ -14,6 +15,7 @@ use src\app\view\admin\AdminCourseSessionEdit;
 use src\app\view\admin\AdminCourseCreate;
 use src\app\view\employee\EmployeeCourse;
 use src\app\view\employee\EmployeeCourseDetails;
+use src\app\view\trainer\TrainerCourse;
 
 class CourseController {
     
@@ -65,6 +67,10 @@ class CourseController {
     return new Response($view->render());
     }
     
+    /**
+     * Summary of employeeCourseSite
+     * @return Response
+     */
     public function employeeCourseSite(): Response {
         $courses = $this->listAllCourses();
         $view = new EmployeeCourse();
@@ -72,6 +78,12 @@ class CourseController {
         return new Response($view->render());
     }
 
+    /**
+     * Summary of employeeCourseDetailSite
+     * @param Request $request
+     * @param mixed $id
+     * @return Response
+     */
     public function employeeCourseDetailSite(Request $request, $id): Response {
         $course = $this->showCourse($id);
         $session = $this->listAllSessions($id);
@@ -82,6 +94,16 @@ class CourseController {
         ]);
         return new Response($view->render());
     }
+
+    public function trainerCourseSite(Request $request): Response {
+        $trainerId = (int) $request->getSession()->get('user_id');
+        $sessions = (new CourseSessionRepository())->loadAllTrainerSessions($trainerId);
+
+        $view = new TrainerCourse();
+        $view->setData($sessions);
+        return new Response($view->render());
+    }
+
 
     /**
      * Summary of createCourse()

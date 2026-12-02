@@ -1,6 +1,9 @@
 <?php
 namespace src\app\repository;
 use src\app\model\CourseSession;   
+use src\app\repository\UserRepository;
+use src\app\repository\LocationRepository;
+use src\app\repository\CourseRepository;
 use src\app\core\DB;
 
 class CourseSessionRepository {
@@ -142,15 +145,19 @@ class CourseSessionRepository {
         $stmt->execute([
             ':trainer_id' => $trainer_id
         ]);
+        $userRepo     = new UserRepository();
+        $locationRepo = new LocationRepository();
+        $courseRepo   = new CourseRepository();
         $course_sessions = [];
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
             $course_sessions[] = new CourseSession(
-                $data['id'], 
-                $data['start_time'], 
-                $data['end_time'], 
-                $data['trainer_id'], 
-                $data['location_id'],  
-                $data['course_id']);
+                (int) $data['id'], 
+                new \DateTime($data['start_time']), 
+                new \DateTime($data['end_time']), 
+                $userRepo->getUserById((int) $data['trainer_id']),
+                $locationRepo->getLocationById((int) $data['location_id']),
+                $courseRepo->getCourseById((int) $data['course_id'])
+            );
         }
         return $course_sessions;
     }

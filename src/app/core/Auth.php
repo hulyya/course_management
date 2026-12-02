@@ -24,7 +24,8 @@ class Auth {
             $email = $request->request->get('email', '');
             $password = $request->request->get('password', '');
             $user = $userRepositoryObject->getUserByEmail($email);
-            //echo password_hash('employee', PASSWORD_DEFAULT);
+            //echo password_hash('trainer', PASSWORD_DEFAULT);
+
 
             if ($user && password_verify($password, $user->getPassword())) {
                 $session = $request->getSession();

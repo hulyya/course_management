@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Kurs-Ansicht{% endblock %}
+
+{% block body %}  
+    <div>
+        <h2>Meine Kurse:</h2>
+    </div>
+    <div>
+        {% if data is empty %}
+            <p>Dir sind aktuell keine Kurse oder Sessions zugewiesen.</p>
+        {% else %}
+            <table>
+                <tbody>
+                    {% set shownCourses = [] %}
+
+                    {% for item in data %}
+                        {% set course = item.course %}
+
+                        {% if course.id not in shownCourses %}
+                            {% set shownCourses = shownCourses|merge([course.id]) %}
+
+                            <tr>
+                                <th>Titel:</th>
+                                <td>{{ course.title }}</td>
+                                <th>Beschreibung:</th>
+                                <td>{{ course.description }}</td>
+                                <th>Aktionen:</th>
+                                <td>
+                                    <a href="course/details/{{ course.id }}">
+                                        <button type="button">Detailansicht</button>
+                                    </a>
+                                </td>
+                            </tr>
+
+                            {% for session in data|filter(s => s.course.id == course.id) %}
+                                <tr>
+                                    <th>Startzeit:</th>
+                                    <td>{{ session.startTime|date('d.m.Y H:i') }}</td>
+                                    <th>Endzeit:</th>
+                                    <td>{{ session.endTime|date('d.m.Y H:i') }}</td>
+                                    <th>Raum:</th>
+                                    <td>{{ session.location.room }}</td>
+                                    <th>Straße:</th>
+                                    <td>{{ session.location.street }}</td>
+                                    <th>Stadt:</th>
+                                    <td>{{ session.location.city }}</td>
+                                    <th>Raumkapazität:</th>
+                                    <td>{{ session.location.capacity }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+{% endblock %}
