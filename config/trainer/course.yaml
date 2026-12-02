@@ -2,3 +2,8 @@ trainer_course:
     path: /course
     controller: src\app\controller\CourseController::trainerCourseSite
     methods: [GET, POST]
+
+trainer_course_details:
+    path: /course/details/{id}
+    controller: src\app\controller\CourseController::trainerCourseDetailSite
+    methods: [GET, POST]

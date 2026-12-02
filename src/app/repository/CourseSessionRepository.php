@@ -168,27 +168,27 @@ class CourseSessionRepository {
      * Summary of getCourseSessionById
      * 
      */
-    public function getCourseSessionById(int $id){
+    public function getCourseSessionByCourseId(int $id): ?CourseSession {
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "SELECT *
                                 FROM course_sessions
-                                WHERE id = :id"
+                                WHERE course_id = :course_id
+                                LIMIT 1"
                                 );
 
         $stmt->execute([
-            'id' => $id
+            'course_id' => $id
         ]);
         $data =$stmt->fetch(\PDO::FETCH_ASSOC);
-        if($data){
+        if ($data) {
             return new CourseSession(
-                $data['id'],
-                $data['start_time'], 
-                $data['end_time'], 
-                $data['trainer_id'], 
-                $data['location_id'],  
-                $data['course_id']
-                
+                (int) $data['id'],
+                new \DateTime($data['start_time']),
+                new \DateTime($data['end_time']),
+                (new UserRepository())->getUserById((int) $data['trainer_id']),
+                (new LocationRepository())->getLocationById((int) $data['location_id']),
+                (new CourseRepository())->getCourseById((int) $data['course_id'])
             );
         }
         return null;

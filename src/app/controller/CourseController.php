@@ -1,5 +1,6 @@
 <?php
 namespace src\app\controller;
+
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -16,6 +17,7 @@ use src\app\view\admin\AdminCourseCreate;
 use src\app\view\employee\EmployeeCourse;
 use src\app\view\employee\EmployeeCourseDetails;
 use src\app\view\trainer\TrainerCourse;
+use src\app\view\trainer\TrainerCourseDetails;
 
 class CourseController {
     
@@ -101,6 +103,19 @@ class CourseController {
 
         $view = new TrainerCourse();
         $view->setData($sessions);
+        return new Response($view->render());
+    }
+
+    public function trainerCourseDetailSite(Request $request, $id):Response{
+        $course = $this->showCourse($id);
+        $session = $this->showSession($id);
+        $view = new TrainerCourseDetails();
+        $view->setData([
+            'course' => $course,
+            'session' => $session,
+            "trainers"  => (new CourseSessionRepository())->getAllTrainers(),
+            "locations" => (new CourseSessionRepository())->getAllLocations()
+        ]);
         return new Response($view->render());
     }
 
@@ -199,8 +214,7 @@ class CourseController {
      * shows a specific Course
      */
     private function showCourse(int $id){
-        $courseData = (new CourseRepository())->getCourseById($id);
-        return $courseData;
+        return (new CourseRepository())->getCourseById($id);
     }
 
     /**
@@ -228,7 +242,6 @@ class CourseController {
     public function editSession(Request $request): array {
         $trainers  = (new UserRepository())->getAllTrainer();
         $locations = (new LocationRepository())->getAllLocations();
-
         $formData = [
             'id'         => 0,
             'start_time' => '',
@@ -239,29 +252,22 @@ class CourseController {
             'trainers'   => $trainers,
             'locations'  => $locations,
         ];
-
         if ($request->isMethod('POST') && $request->request->has('edit_id')) {
-            $id         = (int) ($request->request->get('edit_id'));
-            $start_time = trim($request->request->get('start_time'));
-            $end_time   = trim($request->request->get('end_time'));
-            $trainer    = $request->request->getInt('trainer');
-            $location   = $request->request->getInt('location');
-            $courseId   = $request->request->getInt('courseId');
+            $formData['id']         = (int) $request->request->get('edit_id');
+            $formData['start_time'] = trim($request->request->get('start_time'));
+            $formData['end_time']   = trim($request->request->get('end_time'));
+            $formData['trainer']    = $request->request->getInt('trainer');
+            $formData['location']   = $request->request->getInt('location');
+            $formData['courseId']   = $request->request->getInt('courseId');
 
-            $formData['id']         = $id;
-            $formData['start_time'] = $start_time;
-            $formData['end_time']   = $end_time;    
-            $formData['trainer']    = $trainer;
-            $formData['location']   = $location;
-            $formData['courseId']   = $courseId;
-
-            $startObj    = new \DateTime($start_time);
-            $endObj      = new \DateTime($end_time);
-            $trainerObj  = (new UserRepository())->getUserById($trainer);
-            $locationObj = (new LocationRepository())->getLocationById($location);
-            $courseObj   = (new CourseRepository())->getCourseById($courseId);
-
-            $session = new CourseSession($id, $startObj, $endObj, $trainerObj, $locationObj, $courseObj);
+            $session = new CourseSession(
+                $formData['id'],
+                new \DateTime($formData['start_time']),
+                new \DateTime($formData['end_time']),
+                (new UserRepository())->getUserById($formData['trainer']),
+                (new LocationRepository())->getLocationById($formData['location']),
+                (new CourseRepository())->getCourseById($formData['courseId'])
+            );
             (new CourseSessionRepository())->update($session);
         }
         return $formData;
@@ -272,16 +278,14 @@ class CourseController {
      */
     public function deleteSession(Request $request){
             return (new CourseSessionRepository())->delete((int) ($request->request->get('delete_id')));
-
     }
 
     /**
      * Summary of listAllSessions
      * @return array 
      */
-    public function listAllSessions(int $courseId): array{
-        $sessionList = (new CourseSessionRepository())->load($courseId);
-        return $sessionList;
+    private function listAllSessions(int $courseId): array{
+        return (new CourseSessionRepository())->load($courseId);
     }
     
     /**
@@ -294,9 +298,12 @@ class CourseController {
      * Summary of listAllTrainerSessions
      * shows all trainer sessions  /???????
      */
-    public function listAllTrainerSessions(int $trainerId){
-        $trainerSessionList = (new CourseSessionRepository())->loadAllTrainerSessions($trainerId);
-        return $trainerSessionList;
+    private function listAllTrainerSessions(int $trainerId){
+        return (new CourseSessionRepository())->loadAllTrainerSessions($trainerId);
+    }
+
+    private function showSession(int $courseId): ?CourseSession{
+        return (new CourseSessionRepository())->getCourseSessionByCourseId($courseId);
     }
 }
 ?>

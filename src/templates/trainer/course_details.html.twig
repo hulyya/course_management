@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Kursdetails{% endblock %}
+
+{% block body %}  
+    <div>
+        <a href="/course_management/public/index.php/trainer/course">
+            <button type="button">Zurück zur Kursansicht</button>
+        </a>
+    </div>
+    <div>
+        <table>
+                <tbody>
+                        <tr>
+                            <th>Titel:</th>
+                            <td>{{ data.course.title }}</td>
+                            <th>Beschreibung:</th>
+                            <td>{{ data.course.description }}</td>
+                        </tr>
+                            <tr>
+                                <th>Startzeit:</th>
+                                <td>{{ data.session.startTime|date('d.m.Y H:i') }}</td>
+                                <th>Endzeit:</th>
+                                <td>{{ data.session.endTime|date('d.m.Y H:i') }}</td>
+                                <th>Raum:</th>
+                                <td>{{ data.session.location.room }}</td>
+                                <th>Straße:</th> 
+                                <td>{{ data.session.location.street }}</td>
+                                <th>Stadt:</th>
+                                <td>{{ data.session.location.city }}</td>
+                                <th>Raumkapazität:</th>
+                                <td>{{ data.session.location.capacity }}</td>
+                            </tr>
+                </tbody>
+            </table>
+    </div>
+    <div>
+        <a href="">
+            <button>Anmeldeliste anzeigen</button>
+        </a>
+    </div>
+
+{% endblock %}
