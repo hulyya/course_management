@@ -1,0 +1,40 @@
+auth_routes:
+    resource: auth/login.yaml
+auth_logout:
+    resource: auth/logout.yaml
+
+admin_company:
+    resource: admin/company.yaml
+    prefix: /admin
+    defaults:
+        _roles: [admin]
+
+admin_course:
+    resource: admin/course.yaml
+    prefix: /admin
+    defaults:
+        _roles: [admin]
+
+admin_location:
+    resource: admin/location.yaml
+    prefix: /admin
+    defaults:
+        _roles: [admin]
+
+admin_user:
+    resource: admin/user.yaml
+    prefix: /admin
+    defaults:
+        _roles: [admin]
+
+employee:
+    resource: employee/course.yaml
+    prefix: /employee
+    defaults:
+        _roles: [employee]
+
+# trainer:
+#     resource: trainer/course.yaml
+#     prefix: /trainer
+#     defaults:
+#         _roles: [trainer]

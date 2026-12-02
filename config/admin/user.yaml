@@ -1,0 +1,29 @@
+admin_user:
+    path: /user
+    controller: src\app\controller\UserController::adminUserSite
+    methods: [GET, POST]
+
+admin_user_create:
+    path: /user/create
+    controller: src\app\controller\UserController::adminCreateUserSite
+    methods: [GET]
+
+admin_user_create_save:
+    path: /user/create/save
+    controller: src\app\controller\UserController::createUser
+    methods: [POST]
+
+admin_user_delete:
+    path: /user/delete
+    controller: src\app\controller\UserController::deleteUser
+    methods: [POST]
+
+admin_user_edit:
+    path: /user/edit/{id}
+    controller: src\app\controller\UserController::adminEditUserSite
+    methods: [GET]
+
+admin_user_edit_save:
+    path: /user/edit/save/{id}
+    controller: src\app\controller\UserController::editUser
+    methods: [POST]

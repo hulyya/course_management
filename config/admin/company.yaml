@@ -1,0 +1,29 @@
+admin_company:
+    path: /company
+    controller: src\app\controller\CompanyController::adminCompanySite
+    methods: [GET, POST]
+
+admin_company_create:
+    path: /company/create
+    controller: src\app\controller\CompanyController::adminCreateCompanySite
+    methods: [GET]
+
+admin_company_create_save:
+    path: /company/create/save
+    controller: src\app\controller\CompanyController::createCompany
+    methods: [POST]
+
+admin_company_delete: 
+    path: /company/delete
+    controller: src\app\controller\CompanyController::deleteCompany
+    methods: [POST]
+
+admin_company_edit:
+    path: /company/edit/{id}
+    controller: src\app\controller\CompanyController::adminEditCompanySite
+    methods: [GET]
+
+admin_company_edit_save:
+    path: /company/edit/save/{id}
+    controller: src\app\controller\CompanyController::editCompany
+    methods: [POST]

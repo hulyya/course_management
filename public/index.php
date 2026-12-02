@@ -1,11 +1,18 @@
 <?php
-session_start();
-
 require __DIR__ . '/../src/vendor/autoload.php';
+
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
 use src\app\core\Routing;
-// session start event. entfernen
+use src\app\view\Template;
+
 $request = Request::createFromGlobals();
+
+$session = new Session();
+$session->start();
+$request->setSession($session);
+
+Template::setSession($session);
 
 $routing = new Routing();
 $response = $routing->start($request);

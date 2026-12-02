@@ -1,0 +1,29 @@
+admin_course:
+    path: /course
+    controller: src\app\controller\CourseController::adminListCourseSite
+    methods: [GET, POST]
+
+admin_course_create:
+    path: /course/create
+    controller: src\app\controller\CourseController::adminCreateCourseSite
+    methods: [GET]
+
+admin_course_create_save:
+    path: /course/create/save
+    controller: src\app\controller\CourseController::createCourse
+    methods: [POST]
+
+admin_course_delete:
+    path: /course/delete
+    controller: src\app\controller\CourseController::deleteCourse
+    methods: [POST]
+
+admin_course_edit:
+    path: /course/edit/{id}
+    controller: src\app\controller\CourseController::adminEditCourseSite
+    methods: [GET]
+
+admin_course_edit_save:
+    path: /course/edit/save/{id}
+    controller: src\app\controller\CourseController::editCourse
+    methods: [POST]

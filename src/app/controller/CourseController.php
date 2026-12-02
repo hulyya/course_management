@@ -12,6 +12,8 @@ use src\app\repository\UserRepository;
 use src\app\view\admin\AdminCourse;
 use src\app\view\admin\AdminCourseSessionEdit;
 use src\app\view\admin\AdminCourseCreate;
+use src\app\view\employee\EmployeeCourse;
+
 class CourseController {
     
     /**
@@ -62,6 +64,13 @@ class CourseController {
     return new Response($view->render());
     }
     
+    public function employeeCourseSite(): Response {
+        $courses = $this->listAllCourses();
+        $view = new EmployeeCourse();
+        $view->setData($courses);
+        return new Response($view->render());
+    }
+
     /**
      * Summary of createCourse()
      * creates one course

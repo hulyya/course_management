@@ -1,0 +1,29 @@
+admin_location:
+    path: /location
+    controller: src\app\controller\LocationController::adminLocationSite
+    methods: [GET, POST]
+
+admin_location_create:
+    path: /location/create
+    controller: src\app\controller\LocationController::adminCreateLocationSite
+    methods: [GET]
+
+admin_location_create_save:
+    path: /location/create/save
+    controller: src\app\controller\LocationController::createLocation
+    methods: [POST]
+
+admin_location_delete:
+    path: /location/delete
+    controller: src\app\controller\LocationController::deleteLocation
+    methods: [POST]
+
+admin_location_edit:
+    path: /location/edit/{id}
+    controller: src\app\controller\LocationController::adminEditLocationSite
+    methods: [GET]
+
+admin_location_edit_save:
+    path: /location/edit/save/{id}
+    controller: src\app\controller\LocationController::editLocation
+    methods: [POST]

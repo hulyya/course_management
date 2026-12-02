@@ -5,10 +5,14 @@
             <h2>Login:</h2>
         </div>
         <div>
-            <form method="POST" action="/course_management/public/index.php/admin/course">
-                E-Mail: <input type="text" name="email" value="{{data.email ?? ''}}"><br>
-                Password: <input type="password" name="password" value="{{data.password ?? ''}}">
-                <input type="submit">
+            <form method="POST" action="/course_management/public/index.php/login">
+                <label>E-Mail:
+                    <input type="email" name="email" value="{{ email ?? '' }}">
+                </label><br>
+                <label>Passwort:
+                    <input type="password" name="password">
+                </label><br>
+                <input type="submit" value="Einloggen">
             </form>
         </div>
     </body>

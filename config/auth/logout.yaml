@@ -1,0 +1,4 @@
+logout:
+    path: /logout
+    controller: src\app\core\Auth::logout
+    methods: [GET, POST]

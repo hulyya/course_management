@@ -1,0 +1,4 @@
+employee_course:
+    path: /course
+    controller: src\app\controller\CourseController::employeeCourseSite
+    methods: [GET, POST]

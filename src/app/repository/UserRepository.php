@@ -28,15 +28,17 @@ class UserRepository{
                                 role_id, 
                                 company_id) 
                                 VALUES 
-                                (:state,
+                                (:state, 
                                 :firstname, 
                                 :lastname, 
                                 :email, 
-                                :password_hash, 
-                                :role_id, 
+                                :password_hash,
+                                (SELECT id 
+                                FROM roles 
+                                WHERE name = :role), 
                                 :company_id)"
                                 );
-                            
+
         return $stmt->execute ([
             ':state'            => (int)$user->getState(),
             ':firstname'        => $user->getFirstname(),
@@ -57,8 +59,9 @@ class UserRepository{
     public function load():array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
-                                "SELECT *
-                                FROM users"
+                                "SELECT users.*, roles.name AS role
+                                FROM users
+                                LEFT JOIN roles ON users.role_id = roles.id"
                                 );
 
         $stmt->execute();
@@ -71,7 +74,7 @@ class UserRepository{
                 $data['lastname'], 
                 $data['email'], 
                 '',
-                $data['role_id'], 
+                $data['role'] ?? 'Unbekannt',
                 (new CompanyRepository())->getCompanyById((int) $data['company_id'])
             );
         }
@@ -104,28 +107,28 @@ class UserRepository{
      * @param User $user
      * updates a user in the database
      */
-    public function update(User $user):bool{
+    public function update(User $user): bool {
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
-                                "UPDATE users 
-                                SET    
-                                state = :state, 
-                                firstname = :firstname, 
-                                lastname = :lastname, 
-                                email = :email, 
-                                role_id = :role_id, 
+                                "UPDATE users
+                                SET
+                                state      = :state,
+                                firstname  = :firstname,
+                                lastname   = :lastname,
+                                email      = :email,
+                                role_id    = (SELECT id FROM roles WHERE name = :role),
                                 company_id = :company_id
                                 WHERE id = :id"
                                 );
 
         return $stmt->execute([
-            ':id'           => $user->getId(),
-            ':state'        => $user->getState(),
-            ':firstname'    => $user->getFirstname(),
-            ':lastname'     => $user->getLastname(),
-            ':email'        => $user->getEmail(),
-            ':role_id'      => $user->getRole(),
-            ':company_id'   => $user->getCompany()->getId()
+            ':id'         => $user->getId(),
+            ':state'      => (int) $user->getState(),
+            ':firstname'  => $user->getFirstname(),
+            ':lastname'   => $user->getLastname(),
+            ':email'      => $user->getEmail(),
+            ':role'       => $user->getRole(),
+            ':company_id' => $user->getCompany()->getId()
         ]);
     }
 
@@ -193,39 +196,39 @@ class UserRepository{
 
     /**
      * Summary of getUserByEmail
-     * @param string $email 
-     * loads a user from the database by email for login
+     * @param string $email
+     * @return User|null
      */
-    public function getUserByEmail(string $email){
-        $pdo    = $this->db->getConnection();
-        $stmt   = $pdo->prepare(
-                                "SELECT 
-                                id, 
-                                state, 
-                                firstname, 
-                                lastname, 
-                                email, 
-                                password_hash, 
-                                role_id, 
-                                company_id 
-                                FROM users
-                                WHERE email = :email"
-                                );
+    public function getUserByEmail(string $email): ?User {
+        $pdo  = $this->db->getConnection();
+        $stmt = $pdo->prepare(
+            "SELECT
+                users.id,
+                users.state,
+                users.firstname,
+                users.lastname,
+                users.email,
+                users.password_hash,
+                users.company_id,
+                roles.name AS role
+            FROM users
+            LEFT JOIN roles ON users.role_id = roles.id
+            WHERE users.email = :email"
+        );
 
-        $stmt->execute([
-            ':email' => $email
-        ]);
+        $stmt->execute([':email' => $email]);
         $data = $stmt->fetch(\PDO::FETCH_ASSOC);
-        if($data){
+
+        if ($data) {
             return new User(
-                $data['id'], 
-                $data['state'], 
-                $data['firstname'], 
-                $data['lastname'], 
-                $data['email'], 
+                (int) $data['id'],
+                (bool) $data['state'],
+                $data['firstname'],
+                $data['lastname'],
+                $data['email'],
                 $data['password_hash'],
-                $data['role_id'], 
-                $data['company_id'], 
+                $data['role'] ?? 'Unbekannt',
+                (new CompanyRepository())->getCompanyById((int) $data['company_id'])
             );
         }
         return null;

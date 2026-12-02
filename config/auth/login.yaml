@@ -1,0 +1,4 @@
+login:
+    path: /login
+    controller: src\app\core\Auth::login
+    methods: [GET, POST]
