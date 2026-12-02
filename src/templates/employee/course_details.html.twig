@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Kursdetails{% endblock %}
+
+{% block body %}  
+    <div>
+        <a href="/course_management/public/index.php/employee/course">
+            <button type="button">Zurück zur Kursansicht</button>
+        </a>
+    </div>
+    <div>
+        <h2>Alle Kurse:</h2>
+    </div>
+    <div>
+        <table>
+                <tbody>
+                        <tr>
+                            <th>Titel:</th>
+                            <td>{{ data.course.title }}</td>
+                            <th>Beschreibung:</th>
+                            <td>{{ data.course.description }}</td>
+                        </tr>
+
+                        {% for session in data.session %}
+
+                            <tr>
+                                <th>Startzeit:</th>
+                                <td>{{ session.startTime|date('d.m.Y H:i') }}</td>
+                                <th>Endzeit:</th>
+                                <td>{{ session.endTime|date('d.m.Y H:i') }}</td>
+                                <th>Trainer:</th>
+                                <td>{{ session.trainer.firstname }} {{ session.trainer.lastname }}</td>
+                                <th>Raum:</th>
+                                <td>{{ session.location.room }}</td>
+                                <th>Straße:</th> 
+                                <td>{{ session.location.street }}</td>
+                                <th>Stadt:</th>
+                                <td>{{ session.location.city }}</td>
+                                <th>Raumkapazität:</th>
+                                <td>{{ session.location.capacity }}</td>
+                                <td>
+                                    <a href="/course_management/public/index.php/employee/course/details/{{ course.id }}/session/{{ session.id }}/register">
+                                        <button type="button">Anmelden</button>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+
+                            <tr>
+                                <td>Keine Sessions für diesen Kurs vorhanden.</td>
+                            </tr>
+
+                        {% endfor %}
+
+                        
+                </tbody>
+            </table>
+    </div>
+
+{% endblock %}

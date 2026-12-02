@@ -3,6 +3,8 @@ auth_routes:
 auth_logout:
     resource: auth/logout.yaml
 
+
+
 admin_company:
     resource: admin/company.yaml
     prefix: /admin
@@ -27,11 +29,15 @@ admin_user:
     defaults:
         _roles: [admin]
 
+
+
+
 employee:
     resource: employee/course.yaml
     prefix: /employee
     defaults:
         _roles: [employee]
+        
 
 # trainer:
 #     resource: trainer/course.yaml

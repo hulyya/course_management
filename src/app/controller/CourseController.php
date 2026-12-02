@@ -13,6 +13,7 @@ use src\app\view\admin\AdminCourse;
 use src\app\view\admin\AdminCourseSessionEdit;
 use src\app\view\admin\AdminCourseCreate;
 use src\app\view\employee\EmployeeCourse;
+use src\app\view\employee\EmployeeCourseDetails;
 
 class CourseController {
     
@@ -68,6 +69,17 @@ class CourseController {
         $courses = $this->listAllCourses();
         $view = new EmployeeCourse();
         $view->setData($courses);
+        return new Response($view->render());
+    }
+
+    public function employeeCourseDetailSite(Request $request, $id): Response {
+        $course = $this->showCourse($id);
+        $session = $this->listAllSessions($id);
+        $view = new EmployeeCourseDetails();
+        $view->setData([
+            'course' => $course,
+            'session' => $session
+        ]);
         return new Response($view->render());
     }
 
