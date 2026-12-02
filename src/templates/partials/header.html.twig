@@ -16,13 +16,21 @@
                     <li class="nav-item">
                         <a class="nav-link" href="/course_management/public/index.php/admin/location">Orte</a>
                     </li>
-
+                    <div>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/course_management/public/index.php/logout">Logout</a>
+                        </li>
+                    </div>   
                 {# Trainer #}
                 {% elseif user_role == 'trainer' %}
                     <li class="nav-item">
                         <a class="nav-link" href="/course_management/public/index.php/trainer/course">Kurse</a>
                     </li>
-
+                    <div>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/course_management/public/index.php/logout">Logout</a>
+                        </li>
+                    </div>
                 {# Employee #}
                 {% elseif user_role == 'employee' %}
                     {# 
@@ -30,12 +38,12 @@
                         <a class="nav-link" href="/course_management/public/index.php/employee/course">Kurse</a>
                     </li>
                      #}
+                     <div>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/course_management/public/index.php/logout">Logout</a>
+                        </li>
+                    </div>
                 {% endif %}
-                <div>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/course_management/public/index.php/logout">Logout</a>
-                    </li>
-                </div>
             </ul>
         </div>
     </nav>

@@ -7,20 +7,24 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use src\app\repository\UserRepository;
 use src\app\view\auth\Login;
 
+/**
+ * Class Auth
+ * @package src\app\core
+ * 
+ * Diese Klasse ist für die Authentifizierung der Benutzer verantwortlich. 
+ * Sie enthält Methoden zum Einloggen, Ausloggen und zur Überprüfung der Benutzerrolle.
+ */
 class Auth {
     public static function login(Request $request): Response {
         $userRepositoryObject = new UserRepository();
         $view = new Login();
         $error = null;
-
+        
         if ($request->isMethod('POST')) {
             $email = $request->request->get('email', '');
             $password = $request->request->get('password', '');
             $user = $userRepositoryObject->getUserByEmail($email);
-            //var_dump($user?->getRole(), $user?->getPassword(), $user && password_verify($password, $user->getPassword()));
             //echo password_hash('employee', PASSWORD_DEFAULT);
-            //exit;
-
 
             if ($user && password_verify($password, $user->getPassword())) {
                 $session = $request->getSession();
@@ -39,7 +43,7 @@ class Auth {
         }
         return new Response($view->render(['error' => $error]), Response::HTTP_OK);
     }
-
+    
     public static function logout(Request $request): RedirectResponse {
         $session = $request->getSession();
         $session->clear();
@@ -48,6 +52,14 @@ class Auth {
         return new RedirectResponse('/course_management/public/index.php/login');
     }
 
+    /**
+     * Überprüft, ob der Benutzer angemeldet ist und ob er die erforderliche Rolle hat.
+     * Wenn der Benutzer nicht angemeldet ist oder die erforderliche Rolle nicht hat, wird er zur Login-Seite umgeleitet.
+     *
+     * @param Request $request Die aktuelle HTTP-Anfrage.
+     * @param array $roles Ein Array von Rollen, die für den Zugriff auf die Route erforderlich sind.
+     * @return RedirectResponse|null Eine RedirectResponse zur Login-Seite, wenn der Benutzer nicht angemeldet ist oder die erforderliche Rolle nicht hat; andernfalls null.
+     */
     public static function requireRole(Request $request, array $roles): ?RedirectResponse {
     $session = $request->getSession();
     $role = $session->get('role');

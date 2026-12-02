@@ -1,19 +1,20 @@
-<html>
-    <body>
+{% extends 'base.html.twig' %}
 
-        <div>
-            <h2>Login:</h2>
-        </div>
-        <div>
-            <form method="POST" action="/course_management/public/index.php/login">
-                <label>E-Mail:
-                    <input type="email" name="email" value="{{ email ?? '' }}">
-                </label><br>
-                <label>Passwort:
-                    <input type="password" name="password">
-                </label><br>
-                <input type="submit" value="Einloggen">
-            </form>
-        </div>
-    </body>
-</html>
+{% block title %}Login{% endblock %}
+
+{% block body %}  
+    <div>
+        <h2>Login:</h2>
+    </div>
+    <div>
+        <form method="POST" action="/course_management/public/index.php/login">
+            <label>E-Mail:
+                <input type="email" name="email" value="{{ email ?? '' }}">
+            </label><br>
+            <label>Passwort:
+                <input type="password" name="password">
+            </label><br>
+            <input type="submit" value="Einloggen">
+        </form>
+    </div>
+{% endblock %}
