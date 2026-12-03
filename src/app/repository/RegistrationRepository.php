@@ -3,6 +3,7 @@ namespace src\app\repository;
 use src\app\model\Registration;
 use src\app\core\DB;
 
+use DateTime;
 class RegistrationRepository{
     private DB $db;
     function __construct() {
@@ -44,28 +45,31 @@ class RegistrationRepository{
      * returns an array of Registration objects
      */
     public function load(): array {
-        $pdo    = $this->db->getConnection();
-        $stmt   = $pdo->prepare(
-                                "SELECT 
-                                id, 
-                                user_id, 
-                                session_id, 
-                                registration_state, 
-                                cancelled_at, 
-                                cancellation_reason
-                                FROM registrations"
-                                );
+        $pdo  = $this->db->getConnection();
+        $stmt = $pdo->prepare(
+            "SELECT 
+            id, 
+            user_id, 
+            session_id, 
+            registration_state, 
+            cancelled_at, 
+            cancellation_reason
+            FROM registrations"
+        );
 
         $stmt->execute();
         $registrations = [];
+        $userRepo      = new UserRepository();
+        $sessionRepo   = new CourseSessionRepository();
+
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
             $registrations[] = new Registration(
-                $data['id'], 
-                $data['user_id'],
-                $data['registration_state'],
-                $data['session_id'], 
-                $data['cancelled_at'],
-                $data['cancellation_reason']
+                (int) $data['id'],
+                $userRepo->getUserById((int) $data['user_id']),
+                (string) $data['registration_state'],
+                $sessionRepo->getCourseSessionById((int) $data['session_id']),
+                !empty($data['cancelled_at']) ? new DateTime($data['cancelled_at']) : new DateTime(),
+                (string) ($data['cancellation_reason'] ?? '')
             );
         }
         return $registrations;
@@ -101,30 +105,33 @@ class RegistrationRepository{
         ]);
     }
 
-    public function loadBySessionId(int $sessionId):array{
-        $pdo    = $this->db->getConnection();
-        $stmt   = $pdo->prepare(
-                                "SELECT
-                                id,
-                                user_id,
-                                session_id,
-                                registration_state,
-                                cancelled_at,
-                                cancellation_reason
-                                FROM registrations
-                                WHERE session_id = :session_id
-                                ");
-        
-        $stmt->execute(['session_id' => $sessionId]);
+    public function loadBySessionId(int $sessionId): array {
+        $pdo  = $this->db->getConnection();
+        $stmt = $pdo->prepare(
+            "SELECT
+            id,
+            user_id,
+            session_id,
+            registration_state,
+            cancelled_at,
+            cancellation_reason
+            FROM registrations
+            WHERE session_id = :session_id"
+        );
+
+        $stmt->execute([':session_id' => $sessionId]);
         $registrations = [];
+        $userRepo      = new UserRepository();
+        $sessionRepo   = new CourseSessionRepository();
+
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
             $registrations[] = new Registration(
-                $data['id'], 
-                $data['user_id'],
-                $data['registration_state'],
-                $data['session_id'], 
-                $data['cancelled_at'],
-                $data['cancellation_reason']
+                (int) $data['id'],
+                $userRepo->getUserById((int) $data['user_id']),
+                (string) $data['registration_state'],
+                $sessionRepo->getCourseSessionById((int) $data['session_id']),
+                !empty($data['cancelled_at']) ? new DateTime($data['cancelled_at']) : new DateTime(),
+                (string) ($data['cancellation_reason'] ?? '')
             );
         }
         return $registrations;

@@ -107,8 +107,9 @@ class CourseController {
     }
 
     public function trainerCourseDetailSite(Request $request, $id):Response{
-        $course = $this->showCourse($id);
-        $session = $this->showSession($id);
+        $session = $this->showSession((int)$id);
+        $course  = $session ? $session->getCourse() : null;
+
         $view = new TrainerCourseDetails();
         $view->setData([
             'course' => $course,
@@ -118,7 +119,6 @@ class CourseController {
         ]);
         return new Response($view->render());
     }
-
 
     /**
      * Summary of createCourse()
@@ -302,8 +302,8 @@ class CourseController {
         return (new CourseSessionRepository())->loadAllTrainerSessions($trainerId);
     }
 
-    private function showSession(int $courseId): ?CourseSession{
-        return (new CourseSessionRepository())->getCourseSessionByCourseId($courseId);
+    private function showSession(int $sessionId): ?CourseSession {
+        return (new CourseSessionRepository())->getCourseSessionById($sessionId);
     }
 }
 ?>

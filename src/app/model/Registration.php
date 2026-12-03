@@ -6,11 +6,11 @@ class Registration {
     private int $id;
     private User $user;
     private string $registration_state;
-    private Course_Session $session;
+    private CourseSession $session;
     private  DateTime $cancelled_at;
     private String $cancellation_reason;
 
-    function __construct(int $id, User $user, string $registration_state, Course_Session $session, DateTime $cancelled_at, String $cancellation_reason) {
+    function __construct(int $id, User $user, string $registration_state, CourseSession $session, DateTime $cancelled_at, String $cancellation_reason) {
         $this->id = $id;
         $this->user = $user;
         $this->registration_state = $registration_state;
@@ -39,7 +39,7 @@ class Registration {
     public function getRegistrationState(): string {
         return $this->registration_state;
     }
-    public function getSession(): Course_Session {
+    public function getSession(): CourseSession {
         return $this->session;
     }
     public function getCancelledAt(): DateTime {
@@ -58,7 +58,7 @@ class Registration {
     public function setRegistrationState(string $registration_state): void {
         $this->registration_state = $registration_state;
     }   
-    public function setSession(Course_Session $session): void {
+    public function setSession(CourseSession $session): void {
         $this->session = $session;
     }
     public function setCancelledAt(DateTime $cancelled_at): void {
