@@ -208,5 +208,21 @@ class RegistrationRepository{
         return null;
     }
 
+
+
+    public function countActiveRegistrationsBySessionId(int $sessionId): int {
+        $pdo  = $this->db->getConnection();
+        $stmt = $pdo->prepare(
+            "SELECT COUNT(*) 
+            FROM registrations 
+            WHERE session_id = :session_id 
+            AND registration_state != 'cancelled'"
+        );
+
+        $stmt->execute([':session_id' => $sessionId]);
+        return (int) $stmt->fetchColumn();
+    }
+
+
 }
 ?>

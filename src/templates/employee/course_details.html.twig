@@ -28,21 +28,30 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for session in data.session %}
-                        <tr>
-                            <td>{{ session.startTime|date('d.m.Y H:i') }}</td>
-                            <td>{{ session.endTime|date('d.m.Y H:i') }}</td>
-                            <td>{{ session.trainer.firstname }} {{ session.trainer.lastname }}</td>
-                            <td>{{ session.location.room }}</td>
-                            <td>{{ session.location.street }}, {{ session.location.city }}</td>
-                            <td>{{ session.location.capacity }}</td>
-                            <td>
+                {% for session in data.session %}
+                    {% set belegt = data.registrationCounts[session.id] ?? 0 %}
+                    {% set kapazitaet = session.location.capacity %}
+
+                    <tr>
+                        <td>{{ session.startTime|date('d.m.Y H:i') }}</td>
+                        <td>{{ session.endTime|date('d.m.Y H:i') }}</td>
+                        <td>{{ session.trainer.firstname }} {{ session.trainer.lastname }}</td>
+                        <td>{{ session.location.room }}</td>
+                        <td>{{ session.location.street }}, {{ session.location.city }}</td>
+                        
+                        <td>{{ belegt }} / {{ kapazitaet }}</td>
+                        
+                        <td>
+                            {% if belegt >= kapazitaet %}
+                                <button type="button" disabled>Ausgebucht</button>
+                            {% else %}
                                 <a href="/course_management/public/index.php/employee/course/details/{{ data.course.id }}/session/{{ session.id }}/register">
                                     <button type="button">Anmelden</button>
                                 </a>
-                            </td>
-                        </tr>
-                    {% endfor %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
                 </tbody>
             </table>
         {% else %}

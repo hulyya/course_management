@@ -1,6 +1,7 @@
 <?php
 namespace src\app\controller;
 
+use src\app\repository\RegistrationRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -73,12 +74,23 @@ class CourseController {
      * Summary of employeeCourseSite
      * @return Response
      */
-    public function employeeCourseSite(): Response {
-        $courses = $this->listAllCourses();
+    public function employeeCourseSite(Request $request): Response {
+        $courses            = $this->listAllCourses();
+        $registrationRepo   = new RegistrationRepository();
+        $registrationCounts = [];
+        foreach ($courses as $course) {
+            foreach ($course->getCourseSessions() as $session) {
+                $registrationCounts[$session->getId()] = $registrationRepo->countActiveRegistrationsBySessionId($session->getId());
+            }
+        }
         $view = new EmployeeCourse();
-        $view->setData($courses);
+        $view->setData([
+            'courses'            => $courses,
+            'registrationCounts' => $registrationCounts
+        ]);
         return new Response($view->render());
     }
+
 
     /**
      * Summary of employeeCourseDetailSite
@@ -87,15 +99,23 @@ class CourseController {
      * @return Response
      */
     public function employeeCourseDetailSite(Request $request, $id): Response {
-        $course = $this->showCourse($id);
+        $course  = $this->showCourse($id);
         $session = $this->listAllSessions($id);
+        $registrationRepo   = new RegistrationRepository();
+        $registrationCounts = [];
+        foreach ($session as $data) {
+            $registrationCounts[$data->getId()] = $registrationRepo->countActiveRegistrationsBySessionId($data->getId());
+        }
+
         $view = new EmployeeCourseDetails();
         $view->setData([
-            'course' => $course,
-            'session' => $session
+            'course'             => $course,
+            'session'            => $session,
+            'registrationCounts' => $registrationCounts
         ]);
         return new Response($view->render());
     }
+
 
     public function trainerCourseSite(Request $request): Response {
         $trainerId = (int) $request->getSession()->get('user_id');

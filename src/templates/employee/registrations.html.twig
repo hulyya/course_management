@@ -12,6 +12,9 @@
     <div>
         {% if activeRegistrations is not empty %}
             {% for reg in activeRegistrations %}
+                {% set belegt = data.registrationCounts[reg.session.id] ?? 0 %}
+                {% set kapazitaet = reg.session.location.capacity %}
+
                 <div>
                     <h3>{{ reg.session.course.title }}</h3>
                     <p>{{ reg.session.course.description }}</p>
@@ -35,10 +38,10 @@
                                 <td>{{ reg.session.trainer.firstname }} {{ reg.session.trainer.lastname }}</td>
                                 <td>{{ reg.session.location.room }}</td>
                                 <td>{{ reg.session.location.street }}, {{ reg.session.location.city }}</td>
-                                <td>{{ reg.session.location.capacity }}</td>
+                                <td>{{ belegt }} / {{ kapazitaet }}</td>
                                 <td>
                                     <a href="registrations/cancel/{{ reg.id }}">
-                                        <button type="button">Anmeldung absagen</button>
+                                        <button type="button">Anmeldung stornieren</button>
                                     </a>
                                 </td>
                             </tr>

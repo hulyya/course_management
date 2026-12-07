@@ -8,7 +8,7 @@
     </div>
 
     <div>
-        {% for course in data %}
+        {% for course in data.courses %}
             <div>
                 <h3>{{ course.title }}</h3>
                 <p>{{ course.description }}</p>
@@ -32,13 +32,16 @@
                         </thead>
                         <tbody>
                             {% for session in course.courseSessions %}
+                                {% set belegt = data.registrationCounts[session.id] ?? 0 %}
+                                {% set kapazitaet = session.location.capacity %}
+
                                 <tr>
                                     <td>{{ session.startTime|date('d.m.Y H:i') }}</td>
                                     <td>{{ session.endTime|date('d.m.Y H:i') }}</td>
                                     <td>{{ session.trainer.firstname }} {{ session.trainer.lastname }}</td>
                                     <td>{{ session.location.room }}</td>
                                     <td>{{ session.location.street }}, {{ session.location.city }}</td>
-                                    <td>{{ session.location.capacity }}</td>
+                                    <td>{{ belegt }} / {{ kapazitaet }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>

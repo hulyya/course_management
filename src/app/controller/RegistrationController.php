@@ -16,16 +16,24 @@ use DateTime;
 
 class RegistrationController{
     public function employeeRegistrationSite(Request $request): Response {
-        $id = (int) $request->getSession()->get('user_id');
-        $registration = (new RegistrationRepository())->getRegistrationByUserId($id);
-        $session       = (new CourseSessionRepository())->getCourseSessionById($id);
+        $userId = (int) $request->getSession()->get('user_id');
+        $registrationRepo   = new RegistrationRepository();
+        $registrations      = $registrationRepo->getRegistrationByUserId($userId);
+        $registrationCounts = [];
+        foreach ($registrations as $reg) {
+            $sessionId = $reg->getSession()->getId();
+            $registrationCounts[$sessionId] = $registrationRepo->countActiveRegistrationsBySessionId($sessionId);
+        }
+
         $view = new EmployeeRegistration();
         $view->setData([
-            'session' => $session,
-            'registration' => $registration
+            'registration'       => $registrations,
+            'registrationCounts' => $registrationCounts
         ]);
+
         return new Response($view->render());
     }
+
 
     public function cancelRegistrationSite(Request $request, $id): Response{
         $registration = (new RegistrationRepository())->getRegistrationById($id);
