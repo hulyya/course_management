@@ -35,11 +35,14 @@
                     </div>
                 {# Employee #}
                 {% elseif user_role == 'employee' %}
-                    {# 
-                    li class="nav-item">
+                    
+                    <li class="nav-item">
                         <a class="nav-link" href="/course_management/public/index.php/employee/course">Kurse</a>
                     </li>
-                     #}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/course_management/public/index.php/employee/registrations">Anmeldungen</a>
+                    </li>
+
                      <div>
                         <li class="nav-item">
                             <a class="nav-link" href="/course_management/public/index.php/logout">Logout</a>

@@ -42,7 +42,10 @@ class CourseRepository {
      */
     public function getLastCourseId(): int {
     $pdo  = $this->db->getConnection();
-    $stmt = $pdo->query("SELECT MAX(id) FROM courses");
+    $stmt = $pdo->query(
+                        "SELECT MAX(id) 
+                        FROM courses"
+                        );
     return (int) $stmt->fetchColumn();
     }
 
@@ -55,8 +58,8 @@ class CourseRepository {
     public function load():array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->query(
-                                "SELECT * 
-                                FROM courses"
+                            "SELECT * 
+                            FROM courses"
                             );
 
         $courses = [];

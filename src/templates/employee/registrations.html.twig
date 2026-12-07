@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Meine Anmeldungen{% endblock %}
+
+{% block body %}  
+    <h1>Meine Kursanmeldungen</h1>
+
+    {% set activeRegistrations = data.registration|filter(r => r.registrationState != 'cancelled' and r.registrationState != 'storniert') %}
+
+    <div>
+        {% if activeRegistrations is not empty %}
+            {% for reg in activeRegistrations %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Titel:</th>
+                            <td>{{ reg.session.course.title }}</td>
+                            <th>Beschreibung:</th>
+                            <td>{{ reg.session.course.description }}</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Startzeit:</th>
+                            <td>{{ reg.session.startTime|date('d.m.Y H:i') }}</td>
+                            <th>Endzeit:</th>
+                            <td>{{ reg.session.endTime|date('d.m.Y H:i') }}</td>
+                            <th>Trainer:</th>
+                            <td>{{ reg.session.trainer.firstname }} {{ reg.session.trainer.lastname }}</td>
+                            <th>Raum:</th>
+                            <td>{{ reg.session.location.room }}</td>
+                            <th>Straße:</th> 
+                            <td>{{ reg.session.location.street }}</td>
+                            <th>Stadt:</th>
+                            <td>{{ reg.session.location.city }}</td>
+                            <th>Raumkapazität:</th>
+                            <td>{{ reg.session.location.capacity }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <a href="/course_management/public/index.php/employee/registrations/cancel/{{ registration.id }}">
+                    <button type="button">Anmeldung absagen</button>
+                </a>
+                <hr>
+            {% endfor %}
+        {% else %}
+            <p>Du bist aktuell für keinen Kurs angemeldet.</p>
+        {% endif %}
+    </div>
+{% endblock %}

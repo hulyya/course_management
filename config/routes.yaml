@@ -10,19 +10,16 @@ admin_company:
     prefix: /admin
     defaults:
         _roles: [admin]
-
 admin_course:
     resource: admin/course.yaml
     prefix: /admin
     defaults:
         _roles: [admin]
-
 admin_location:
     resource: admin/location.yaml
     prefix: /admin
     defaults:
         _roles: [admin]
-
 admin_user:
     resource: admin/user.yaml
     prefix: /admin
@@ -32,11 +29,17 @@ admin_user:
 
 
 
-employee:
+employee_course:
     resource: employee/course.yaml
     prefix: /employee
     defaults:
         _roles: [employee]
+employee_registration:
+    resource: employee/registrations.yaml
+    prefix: /employee
+    defaults:
+        _roles: [employee]
+
         
 
 trainer:

@@ -248,7 +248,11 @@ class CourseSessionRepository {
      */
     public function getAllLocations(): array {
     $pdo = $this->db->getConnection();
-    $stmt = $pdo->query("SELECT id, name FROM locations WHERE state = 1");
+    $stmt = $pdo->query("SELECT 
+                        id,
+                        name 
+                        FROM locations 
+                        WHERE state = 1");
 
     return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }

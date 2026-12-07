@@ -24,8 +24,8 @@ class Auth {
             $email = $request->request->get('email', '');
             $password = $request->request->get('password', '');
             $user = $userRepositoryObject->getUserByEmail($email);
-            //echo password_hash('trainer', PASSWORD_DEFAULT);
-
+            //echo password_hash('123', PASSWORD_DEFAULT);
+            //exit();
 
             if ($user && password_verify($password, $user->getPassword())) {
                 $session = $request->getSession();
@@ -62,15 +62,15 @@ class Auth {
      * @return RedirectResponse|null Eine RedirectResponse zur Login-Seite, wenn der Benutzer nicht angemeldet ist oder die erforderliche Rolle nicht hat; andernfalls null.
      */
     public static function requireRole(Request $request, array $roles): ?RedirectResponse {
-    $session = $request->getSession();
-    $role = $session->get('role');
+        $session = $request->getSession();
+        $role = $session->get('role');
 
-    if (!$session->has('user_id')) {
-        return new RedirectResponse('/course_management/public/index.php/login');
+        if (!$session->has('user_id')) {
+            return new RedirectResponse('/course_management/public/index.php/login');
+        }
+        if (!in_array($role, $roles, true)) {
+            return new RedirectResponse('/course_management/public/index.php/login');
+        }
+        return null; 
     }
-    if (!in_array($role, $roles, true)) {
-        return new RedirectResponse('/course_management/public/index.php/login');
-    }
-    return null; 
-}
 }

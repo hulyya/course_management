@@ -106,8 +106,8 @@ class RegistrationRepository{
     }
 
     public function loadBySessionId(int $sessionId): array {
-        $pdo  = $this->db->getConnection();
-        $stmt = $pdo->prepare(
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
             "SELECT
             id,
             user_id,
@@ -117,9 +117,41 @@ class RegistrationRepository{
             cancellation_reason
             FROM registrations
             WHERE session_id = :session_id"
-        );
+            );
 
         $stmt->execute([':session_id' => $sessionId]);
+        $registrations = [];
+        $userRepo      = new UserRepository();
+        $sessionRepo   = new CourseSessionRepository();
+
+        while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+            $registrations[] = new Registration(
+                (int) $data['id'],
+                $userRepo->getUserById((int) $data['user_id']),
+                (string) $data['registration_state'],
+                $sessionRepo->getCourseSessionById((int) $data['session_id']),
+                !empty($data['cancelled_at']) ? new DateTime($data['cancelled_at']) : new DateTime(),
+                (string) ($data['cancellation_reason'] ?? '')
+            );
+        }
+        return $registrations;
+    }
+
+    public function getRegistrationByUserId(int $userId){
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "SELECT
+                                id,
+                                user_id,
+                                session_id,
+                                registration_state,
+                                cancelled_at,
+                                cancellation_reason
+                                FROM registrations
+                                WHERE user_id = :user_id"
+                                );
+        
+        $stmt->execute(['user_id' => $userId]);
         $registrations = [];
         $userRepo      = new UserRepository();
         $sessionRepo   = new CourseSessionRepository();
