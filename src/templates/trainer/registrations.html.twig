@@ -1,28 +1,29 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Anmeldeliste {% endblock %}
+{% block title %}Anmeldeliste{% endblock %}
 
 {% block body %}  
     <div>
-            <a href="/course_management/public/index.php/trainer/course/details/{{ data.session.course.id }}">
-                <button type="button">Zurück zu den Kursdetails</button>
-            </a>
+        <a href="/course_management/public/index.php/trainer/course/details/{{ data.session.id }}">
+            <button type="button">Zurück zu den Kursdetails</button>
+        </a>
     </div>
 
-    <h1>
-        Anmeldeliste: {{ data.session.course.title }} 
-        {% if data.session %}
-            ({{ data.session.startTime|date('d.m.Y H:i') }} – {{ data.session.endTime|date('H:i') }})
-        {% endif %}
-    </h1>
-
     <div>
+        <h2>Anmeldeliste:</h2>
+        <h3>
+            {{ data.session.course.title }}
+            {% if data.session %}
+                ({{ data.session.startTime|date('d.m.Y H:i') }} – {{ data.session.endTime|date('H:i') }})
+            {% endif %}
+        </h3>
+
         {% if data.registrations is not empty %}
             <table>
                 <thead>
                     <tr>
                         <th>Anmelde-ID</th>
-                        <th>Teilnehmer (User-ID)</th>
+                        <th>Teilnehmer</th>
                         <th>Status</th>
                         <th>Storniert am</th>
                         <th>Stornierungsgrund</th>
@@ -32,10 +33,16 @@
                     {% for registration in data.registrations %}
                         <tr>
                             <td>{{ registration.id }}</td>
-                            <td>{{ registration.userId }}</td>
+                            <td>
+                                {% if registration.user is defined and registration.user %}
+                                    {{ registration.user.firstname }} {{ registration.user.lastname }} (ID: {{ registration.user.id }})
+                                {% else %}
+                                    {{ registration.userId }}
+                                {% endif %}
+                            </td>
                             <td>{{ registration.registrationState }}</td>
                             <td>
-                                {% if registration.cancelledAt %}
+                                {% if registration.cancelledAt and (registration.registrationState == 'cancelled' or registration.registrationState == 'storniert') %}
                                     {{ registration.cancelledAt|date('d.m.Y H:i') }}
                                 {% else %}
                                     -
@@ -50,5 +57,4 @@
             <p>Für diese Session liegen noch keine Anmeldungen vor.</p>
         {% endif %}
     </div>
-
 {% endblock %}

@@ -1,33 +1,45 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Kursbearbearbeitung{% endblock %}
+{% block title %}Kursbearbeitung{% endblock %}
 
 {% block body %}
+    <div>
+        <a href="/course_management/public/index.php/admin/course">
+            <button type="button">Zurück zur Kursverwaltung</button>
+        </a>
+    </div>
+
     <div>
         <h2>Kurs bearbeiten:</h2>
 
         <form action="/course_management/public/index.php/admin/course/edit/save/{{ data.course.id }}" method="POST">
+            <div>
+                <label for="title">Titel:</label>
+                <input type="text" id="title" name="title" value="{{ data.course.title }}" required>
 
-            <label>Titel:</label>
-            <input type="text" name="title" value="{{ data.course.title }}">
+                <label for="description">Beschreibung:</label>
+                <input type="text" id="description" name="description" value="{{ data.course.description }}" required>
 
-            <label>Beschreibung:</label>
-            <input type="text" name="description" value="{{ data.course.description }}">
+                <label for="status">Aktiv:</label>
+                <input type="checkbox" id="status" name="status" value="1" {{ data.course.state ? 'checked' }}>
+            </div>
 
-            <h2>Sessions bearbeiten:</h2>
+            <hr>
+
+            <h3>Sessions bearbeiten:</h3>
 
             {% for session in data.session %}
                 <div>
                     <label>Startzeit:</label>
                     <input type="datetime-local" name="sessions[{{ session.id }}][start_time]"
-                           value="{{ session.startTime|date('Y-m-d') ~ 'T' ~ session.startTime|date('H:i') }}">
+                           value="{{ session.startTime|date('Y-m-d') ~ 'T' ~ session.startTime|date('H:i') }}" required>
 
                     <label>Endzeit:</label>
                     <input type="datetime-local" name="sessions[{{ session.id }}][end_time]"
-                           value="{{ session.endTime|date('Y-m-d') ~ 'T' ~ session.endTime|date('H:i') }}">
+                           value="{{ session.endTime|date('Y-m-d') ~ 'T' ~ session.endTime|date('H:i') }}" required>
 
                     <label>Trainer:</label>
-                    <select name="sessions[{{ session.id }}][trainer_id]">
+                    <select name="sessions[{{ session.id }}][trainer_id]" required>
                         {% for trainer in data.trainers %}
                             <option value="{{ trainer.id }}" {{ trainer.id == session.trainer.id ? 'selected' }}>
                                 {{ trainer.firstname }} {{ trainer.lastname }}
@@ -36,7 +48,7 @@
                     </select>
 
                     <label>Ort:</label>
-                    <select name="sessions[{{ session.id }}][location_id]">
+                    <select name="sessions[{{ session.id }}][location_id]" required>
                         {% for location in data.locations %}
                             <option value="{{ location.id }}" {{ location.id == session.location.id ? 'selected' }}>
                                 {{ location.name }}
@@ -44,15 +56,17 @@
                         {% endfor %}
                     </select>
                 </div>
+                <hr>
             {% else %}
                 <p>Für diesen Kurs gibt es noch keine Sessions.</p>
             {% endfor %}
 
             <div data-repeat-container="new_sessions"></div>
-            <div>
+
+            <p>
                 <button type="button" data-repeat-add="new_sessions">Session hinzufügen</button>
                 <button type="submit">Speichern</button>
-            </div>
+            </p>
         </form>    
         
         <template data-repeat-template="new_sessions">
@@ -78,6 +92,7 @@
                 </select>
 
                 <button type="button" onclick="this.parentElement.remove()">Entfernen</button>
+                <hr>
             </div>
         </template>
     </div>

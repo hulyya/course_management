@@ -1,45 +1,57 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Benutzererstellung{% endblock %}
+{% block title %}Benutzerbearbeitung{% endblock %}
 
 {% block body %}
-<div>
+    <div>
+        <a href="/course_management/public/index.php/admin/user">
+            <button type="button">Zurück zur Benutzerverwaltung</button>
+        </a>
+    </div>
+
     <div>
         <h2>Benutzer bearbeiten:</h2>
-    </div>
-    
-    <form action="/course_management/public/index.php/admin/user/edit/save/{{ data.user.id }}" method="POST">
-            <label for="firstname">Vorname:</label>
-            <input type="text" id="firstname" name="firstname" value="{{ data.user.firstname }}">
-            <label for="lastname">Nachname:</label>
-            <input type="text" id="lastname" name="lastname" value="{{ data.user.lastname }}">
-            <label for="email">E-Mail:</label>
-            <input type="text" id="email" name="email" value="{{ data.user.email }}">
-            <label>Rolle:</label>
-            <select name="role_id" required>
-                {% for role in data.role %}
-                    <option value="{{ role.id }}" {% if role.id == data.user.role %}selected{% endif %}>
-                        {{ role.name }}
-                    </option>
-                {% endfor %}
-            </select>
 
-            <select name="company_id" required>
-                {% for company in data.company %}
-                    <option value="{{ company.id }}" {% if company.id == data.user.company.id %}selected{% endif %}>
-                        {{ company.name }}
-                    </option>
-                {% endfor %}
-            </select>
-            <label for="status">Status:</label>
-            <input type="checkbox" id="status" name="status" value="1" 
-                {% if data.user.state %}
-                    checked
-                {% endif %}>
+        <form action="/course_management/public/index.php/admin/user/edit/save/{{ data.user.id }}" method="POST">
             <div>
-                <button type="submit">Speichern</button>
-            </div>
-    </form>
+                <label for="firstname">Vorname:</label>
+                <input type="text" id="firstname" name="firstname" value="{{ data.user.firstname }}" required>
 
-</div>
+                <label for="lastname">Nachname:</label>
+                <input type="text" id="lastname" name="lastname" value="{{ data.user.lastname }}" required>
+
+                <label for="email">E-Mail:</label>
+                <input type="email" id="email" name="email" value="{{ data.user.email }}" required>
+            </div>
+
+            <hr>
+
+            <div>
+                <label for="role_id">Rolle:</label>
+                <select id="role_id" name="role_id" required>
+                    {% for role in data.role %}
+                        <option value="{{ role.id }}" {% if role.id == data.user.role or role.name == data.user.role %}selected{% endif %}>
+                            {{ role.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="company_id">Firma:</label>
+                <select id="company_id" name="company_id" required>
+                    {% for company in data.company %}
+                        <option value="{{ company.id }}" {% if company.id == data.user.company.id %}selected{% endif %}>
+                            {{ company.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="status">Aktiv:</label>
+                <input type="checkbox" id="status" name="status" value="1" {% if data.user.state %}checked{% endif %}>
+            </div>
+
+            <p>
+                <button type="submit">Speichern</button>
+            </p>
+        </form>
+    </div>
 {% endblock %}

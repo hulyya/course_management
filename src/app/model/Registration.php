@@ -7,10 +7,10 @@ class Registration {
     private User $user;
     private string $registration_state;
     private CourseSession $session;
-    private  DateTime $cancelled_at;
-    private String $cancellation_reason;
+    private  ?DateTime $cancelled_at;
+    private ?String $cancellation_reason;
 
-    function __construct(int $id, User $user, string $registration_state, CourseSession $session, DateTime $cancelled_at, String $cancellation_reason) {
+    function __construct(int $id, User $user, string $registration_state, CourseSession $session, ?DateTime $cancelled_at = null, ?string $cancellation_reason = null) {
         $this->id = $id;
         $this->user = $user;
         $this->registration_state = $registration_state;
@@ -25,7 +25,7 @@ class Registration {
             'user' => $this->user->toArray(),
             'registration_state' => $this->registration_state,
             'session' => $this->session->toArray(),
-            'cancelled_at' => $this->cancelled_at->format('Y-m-d'),
+            'cancelled_at' => $this->cancelled_at?->format('Y-m-d'),
             'cancellation_reason' => $this->cancellation_reason
         ];
     }
@@ -42,10 +42,10 @@ class Registration {
     public function getSession(): CourseSession {
         return $this->session;
     }
-    public function getCancelledAt(): DateTime {
+    public function getCancelledAt(): ?DateTime {
         return $this->cancelled_at;
     }
-    public function getCancellationReason(): String {
+    public function getCancellationReason(): ?String {
         return $this->cancellation_reason;
     }
     

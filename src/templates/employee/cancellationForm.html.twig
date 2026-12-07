@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Stornierungsformular{% endblock %}
+
+{% block body %}  
+    <div>
+        <a href="/course_management/public/index.php/employee/registrations">
+            <button type="button">Zurück zu meinen Anmeldungen</button>
+        </a>
+    </div>
+
+    <div>
+        <h2>Stornierung bestätigen:</h2>
+
+        {% if data.registration %}
+            <h3>{{ data.registration.session.course.title }}</h3>
+            <p>{{ data.registration.session.course.description }}</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Startzeit</th>
+                        <th>Endzeit</th>
+                        <th>Trainer</th>
+                        <th>Raum</th>
+                        <th>Adresse</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{{ data.registration.session.startTime|date('d.m.Y H:i') }}</td>
+                        <td>{{ data.registration.session.endTime|date('d.m.Y H:i') }}</td>
+                        <td>{{ data.registration.session.trainer.firstname }} {{ data.registration.session.trainer.lastname }}</td>
+                        <td>{{ data.registration.session.location.room }}</td>
+                        <td>{{ data.registration.session.location.street }}, {{ data.registration.session.location.city }}</td>
+                        <td>{{ data.registration.registrationState }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <hr>
+        {% endif %}
+
+        <form action="/course_management/public/index.php/employee/registrations/cancel/{{ data.registration.id }}" method="POST">
+            <div>
+                <label for="cancellation_reason">Stornierungsgrund angeben:</label>
+                <input type="text" id="cancellation_reason" name="cancellation_reason" required>
+            </div>
+
+            <p>
+                <button type="submit">Stornierung absenden</button>
+            </p>
+        </form> 
+    </div>
+{% endblock %}

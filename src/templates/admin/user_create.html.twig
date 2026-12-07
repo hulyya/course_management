@@ -3,38 +3,51 @@
 {% block title %}Benutzer erstellen{% endblock %}
 
 {% block body %}
-<div>
     <div>
-        <h2>Benutzer erstellen</h2>
+        <a href="/course_management/public/index.php/admin/user">
+            <button type="button">Zurück zur Benutzerverwaltung</button>
+        </a>
     </div>
 
-    <form action="/course_management/public/index.php/admin/user/create/save" method="POST">
-        <label for="firstname">Vorname:</label>
-        <input type="text" id="firstname" name="firstname" required>
-        <label for="lastname">Nachname:</label>
-        <input type="text" id="lastname" name="lastname" required>
-        <label for="email">E-Mail:</label>
-        <input type="email" id="email" name="email" required>
+    <div>
+        <h2>Benutzer erstellen:</h2>
 
-        <label for="role">Rolle:</label>
-        <select id="role" name="role" required>
-            {% for role in data.role %}
-                <option value="{{ role.name }}">{{ role.name }}</option>
-            {% endfor %}
-        </select>
+        <form action="/course_management/public/index.php/admin/user/create/save" method="POST">
+            <div>
+                <label for="firstname">Vorname:</label>
+                <input type="text" id="firstname" name="firstname" required>
 
-        <label for="company_id">Firma:</label>
-        <select id="company_id" name="company_id" required>
-            {% for company in data.company %}
-                <option value="{{ company.id }}">{{ company.name }}</option>
-            {% endfor %}
-        </select>
+                <label for="lastname">Nachname:</label>
+                <input type="text" id="lastname" name="lastname" required>
 
-        <label for="status">Status:</label>
-        <input type="checkbox" id="status" name="status" value="1">
-        <div>
-            <button type="submit">Speichern</button>
-        </div>
-    </form>
-</div>
+                <label for="email">E-Mail:</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <hr>
+
+            <div>
+                <label for="role">Rolle:</label>
+                <select id="role" name="role" required>
+                    {% for role in data.role %}
+                        <option value="{{ role.name }}">{{ role.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="company_id">Firma:</label>
+                <select id="company_id" name="company_id" required>
+                    {% for company in data.company %}
+                        <option value="{{ company.id }}">{{ company.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="status">Aktiv:</label>
+                <input type="checkbox" id="status" name="status" value="1" checked>
+            </div>
+
+            <p>
+                <button type="submit">Speichern</button>
+            </p>
+        </form>
+    </div>
 {% endblock %}

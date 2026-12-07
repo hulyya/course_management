@@ -10,6 +10,9 @@ use src\app\repository\RegistrationRepository;
 use src\app\repository\CourseSessionRepository;
 use src\app\view\trainer\RegistrationList;
 use src\app\view\employee\EmployeeRegistration;
+use src\app\view\employee\EmployeeRegistrationCancel;
+
+use DateTime;
 
 class RegistrationController{
     public function employeeRegistrationSite(Request $request): Response {
@@ -23,7 +26,32 @@ class RegistrationController{
         ]);
         return new Response($view->render());
     }
-    
+
+    public function cancelRegistrationSite(Request $request, $id): Response{
+        $registration = (new RegistrationRepository())->getRegistrationById($id);
+        $view = new EmployeeRegistrationCancel();
+        $view->setData([
+            'registration' => $registration
+        ]);
+        return new Response($view->render());
+    }
+
+    public function cancelRegistration(Request $request, $id): Response {
+        $repository = new RegistrationRepository();
+        
+        $registration = $repository->getRegistrationById((int) $id);
+        $registration->setRegistrationState('cancelled');
+        $registration->setCancelledAt(new \DateTime());
+        $registration->setCancellationReason(trim((string) $request->request->get('cancellation_reason')));
+
+        $repository->update($registration); 
+        return new RedirectResponse('/course_management/public/index.php/employee/registrations');
+    }
+
+
+
+
+
     /**
      * Summary of createSessionRegistration
      */
@@ -32,9 +60,7 @@ class RegistrationController{
         
     }
 
-    public function cancelRegistration(){
-        
-    }
+
 
 
 

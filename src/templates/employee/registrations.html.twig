@@ -3,45 +3,49 @@
 {% block title %}Meine Anmeldungen{% endblock %}
 
 {% block body %}  
-    <h1>Meine Kursanmeldungen</h1>
+    <div>
+        <h2>Meine Kursanmeldungen:</h2>
+    </div>
 
     {% set activeRegistrations = data.registration|filter(r => r.registrationState != 'cancelled' and r.registrationState != 'storniert') %}
 
     <div>
         {% if activeRegistrations is not empty %}
             {% for reg in activeRegistrations %}
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Titel:</th>
-                            <td>{{ reg.session.course.title }}</td>
-                            <th>Beschreibung:</th>
-                            <td>{{ reg.session.course.description }}</td>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <th>Startzeit:</th>
-                            <td>{{ reg.session.startTime|date('d.m.Y H:i') }}</td>
-                            <th>Endzeit:</th>
-                            <td>{{ reg.session.endTime|date('d.m.Y H:i') }}</td>
-                            <th>Trainer:</th>
-                            <td>{{ reg.session.trainer.firstname }} {{ reg.session.trainer.lastname }}</td>
-                            <th>Raum:</th>
-                            <td>{{ reg.session.location.room }}</td>
-                            <th>Straße:</th> 
-                            <td>{{ reg.session.location.street }}</td>
-                            <th>Stadt:</th>
-                            <td>{{ reg.session.location.city }}</td>
-                            <th>Raumkapazität:</th>
-                            <td>{{ reg.session.location.capacity }}</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div>
+                    <h3>{{ reg.session.course.title }}</h3>
+                    <p>{{ reg.session.course.description }}</p>
 
-                <a href="/course_management/public/index.php/employee/registrations/cancel/{{ registration.id }}">
-                    <button type="button">Anmeldung absagen</button>
-                </a>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Startzeit</th>
+                                <th>Endzeit</th>
+                                <th>Trainer</th>
+                                <th>Raum</th>
+                                <th>Adresse</th>
+                                <th>Kapazität</th>
+                                <th>Aktionen</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{ reg.session.startTime|date('d.m.Y H:i') }}</td>
+                                <td>{{ reg.session.endTime|date('d.m.Y H:i') }}</td>
+                                <td>{{ reg.session.trainer.firstname }} {{ reg.session.trainer.lastname }}</td>
+                                <td>{{ reg.session.location.room }}</td>
+                                <td>{{ reg.session.location.street }}, {{ reg.session.location.city }}</td>
+                                <td>{{ reg.session.location.capacity }}</td>
+                                <td>
+                                    <a href="registrations/cancel/{{ reg.id }}">
+                                        <button type="button">Anmeldung absagen</button>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
                 <hr>
             {% endfor %}
         {% else %}

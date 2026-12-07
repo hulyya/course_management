@@ -8,38 +8,41 @@
             <button type="button">Zurück zur Kursansicht</button>
         </a>
     </div>
-    
+
     <div>
-        <table>
+        <h2>Kursdetails:</h2>
+        <h3>{{ data.course.title }}</h3>
+        <p>{{ data.course.description }}</p>
+
+        {% if data.session %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Startzeit</th>
+                        <th>Endzeit</th>
+                        <th>Raum</th>
+                        <th>Adresse</th>
+                        <th>Kapazität</th>
+                        <th>Aktionen</th>
+                    </tr>
+                </thead>
                 <tbody>
-                        <tr>
-                            <th>Titel:</th>
-                            <td>{{ data.course.title }}</td>
-                            <th>Beschreibung:</th>
-                            <td>{{ data.course.description }}</td>
-                        </tr>
-                        <tr>
-                            <th>Startzeit:</th>
-                            <td>{{ data.session.startTime|date('d.m.Y H:i') }}</td>
-                            <th>Endzeit:</th>
-                            <td>{{ data.session.endTime|date('d.m.Y H:i') }}</td>
-                            <th>Raum:</th>
-                            <td>{{ data.session.location.room }}</td>
-                            <th>Straße:</th> 
-                            <td>{{ data.session.location.street }}</td>
-                            <th>Stadt:</th>
-                            <td>{{ data.session.location.city }}</td>
-                            <th>Raumkapazität:</th>
-                            <td>{{ data.session.location.capacity }}</td>
-                        </tr>
+                    <tr>
+                        <td>{{ data.session.startTime|date('d.m.Y H:i') }}</td>
+                        <td>{{ data.session.endTime|date('d.m.Y H:i') }}</td>
+                        <td>{{ data.session.location.room }}</td>
+                        <td>{{ data.session.location.street }}, {{ data.session.location.city }}</td>
+                        <td>{{ data.session.location.capacity }}</td>
+                        <td>
+                            <a href="/course_management/public/index.php/trainer/session/{{ data.session.id }}/registrations">
+                                <button type="button">Anmeldeliste anzeigen</button>
+                            </a>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
+        {% else %}
+            <p>Keine Session-Daten vorhanden.</p>
+        {% endif %}
     </div>
-    <div>
-        <a href="/course_management/public/index.php/trainer/session/{{ data.session.id }}/registrations">
-            <button type="button">Anmeldeliste anzeigen</button>
-        </a>
-    </div>
-    
-
 {% endblock %}

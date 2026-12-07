@@ -105,6 +105,8 @@ class RegistrationRepository{
         ]);
     }
 
+
+
     public function loadBySessionId(int $sessionId): array {
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -137,6 +139,8 @@ class RegistrationRepository{
         return $registrations;
     }
 
+
+
     public function getRegistrationByUserId(int $userId){
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -168,5 +172,41 @@ class RegistrationRepository{
         }
         return $registrations;
     }
+
+
+
+    public function getRegistrationById(int $id): ?Registration {
+        $pdo  = $this->db->getConnection();
+        $stmt = $pdo->prepare(
+            "SELECT 
+                id, 
+                user_id, 
+                session_id, 
+                registration_state, 
+                cancelled_at, 
+                cancellation_reason 
+            FROM registrations 
+            WHERE id = :id"
+        );
+
+        $stmt->execute([':id' => $id]);
+        $data = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        if ($data) {
+            $userRepo    = new UserRepository();
+            $sessionRepo = new CourseSessionRepository();
+
+            return new Registration(
+                (int) $data['id'],
+                $userRepo->getUserById((int) $data['user_id']),
+                (string) $data['registration_state'],
+                $sessionRepo->getCourseSessionById((int) $data['session_id']),
+                !empty($data['cancelled_at']) ? new DateTime($data['cancelled_at']) : null,
+                $data['cancellation_reason'] ?? null
+            );
+        }
+        return null;
+    }
+
 }
 ?>

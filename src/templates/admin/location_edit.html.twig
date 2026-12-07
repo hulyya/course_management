@@ -3,31 +3,39 @@
 {% block title %}Raumbearbeitung{% endblock %}
 
 {% block body %}
-<div>
     <div>
-        <h2>Raum bearbeiten</h2>
+        <a href="/course_management/public/index.php/admin/location">
+            <button type="button">Zurück zur Raumverwaltung</button>
+        </a>
     </div>
-    
-    <form action="/course_management/public/index.php/admin/location/edit/save/{{ data.location.id }}" method="POST">
-            <label for="name">Name:</label>
-            <input type="text" id="name" name="name" value="{{ data.location.name }}">
-            <label for="street">Straße:</label>
-            <input type="text" id="street" name="street" value="{{ data.location.street }}">
-            <label for="city">Stadt:</label>
-            <input type="text" id="city" name="city" value="{{ data.location.city }}">
-            <label for="room">Zimmer:</label>
-            <input type="text" id="room" name="room" value="{{ data.location.room }}">
-            <label for="capacity">Kapazität:</label>
-            <input type="text" id="capacity" name="capacity" value="{{ data.location.capacity }}">
-            <label for="status">Status:</label>
-            <input type="checkbox" id="status" name="status" value="1" 
-                {% if data.location.state %}
-                    checked
-                {% endif %}>
-            <div>
-                <button type="submit">Speichern</button>
-            </div>
-    </form>
 
-</div>
+    <div>
+        <h2>Raum bearbeiten:</h2>
+
+        <form action="/course_management/public/index.php/admin/location/edit/save/{{ data.location.id }}" method="POST">
+            <div>
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" value="{{ data.location.name }}" required>
+
+                <label for="street">Straße:</label>
+                <input type="text" id="street" name="street" value="{{ data.location.street }}" required>
+
+                <label for="city">Stadt:</label>
+                <input type="text" id="city" name="city" value="{{ data.location.city }}" required>
+
+                <label for="room">Zimmer:</label>
+                <input type="text" id="room" name="room" value="{{ data.location.room }}" required>
+
+                <label for="capacity">Kapazität:</label>
+                <input type="number" id="capacity" name="capacity" min="1" value="{{ data.location.capacity }}" required>
+
+                <label for="status">Aktiv:</label>
+                <input type="checkbox" id="status" name="status" value="1" {% if data.location.state %}checked{% endif %}>
+            </div>
+
+            <p>
+                <button type="submit">Speichern</button>
+            </p>
+        </form>
+    </div>
 {% endblock %}

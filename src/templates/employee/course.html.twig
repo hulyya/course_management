@@ -3,59 +3,52 @@
 {% block title %}Kurs-Ansicht{% endblock %}
 
 {% block body %}  
-
     <div>
         <h2>Alle Kurse:</h2>
     </div>
+
     <div>
-        <table>
-                <tbody>
-                    {% for course in data %}
+        {% for course in data %}
+            <div>
+                <h3>{{ course.title }}</h3>
+                <p>{{ course.description }}</p>
+                <p>
+                    <a href="course/details/{{ course.id }}">
+                        <button type="button">Detailansicht</button>
+                    </a>
+                </p>
 
-                        <tr>
-                            <th>Titel:</th>
-                            <td>{{ course.title }}</td>
-                            <th>Beschreibung:</th>
-                            <td>{{ course.description }}</td>
-
-                            <th>Aktionen:</th>
-                            <td>
-                                <a href="course/details/{{ course.id }}">
-                                    <button type="button">Detailansicht</button>
-                                </a>
-                            </td>
-                        </tr>
-
-                        {% for session in course.courseSessions %}
-
+                {% if course.courseSessions is not empty %}
+                    <table>
+                        <thead>
                             <tr>
-                                <th>Startzeit:</th>
-                                <td>{{ session.startTime|date('d.m.Y H:i') }}</td>
-                                <th>Endzeit:</th>
-                                <td>{{ session.endTime|date('d.m.Y H:i') }}</td>
-                                <th>Trainer:</th>
-                                <td>{{ session.trainer.firstname }} {{ session.trainer.lastname }}</td>
-                                <th>Raum:</th>
-                                <td>{{ session.location.room }}</td>
-                                <th>Straße:</th>
-                                <td>{{ session.location.street }}</td>
-                                <th>Stadt:</th>
-                                <td>{{ session.location.city }}</td>
-                                <th>Raumkapazität:</th>
-                                <td>{{ session.location.capacity }}</td>
+                                <th>Startzeit</th>
+                                <th>Endzeit</th>
+                                <th>Trainer</th>
+                                <th>Raum</th>
+                                <th>Adresse</th>
+                                <th>Kapazität</th>
                             </tr>
+                        </thead>
+                        <tbody>
+                            {% for session in course.courseSessions %}
+                                <tr>
+                                    <td>{{ session.startTime|date('d.m.Y H:i') }}</td>
+                                    <td>{{ session.endTime|date('d.m.Y H:i') }}</td>
+                                    <td>{{ session.trainer.firstname }} {{ session.trainer.lastname }}</td>
+                                    <td>{{ session.location.room }}</td>
+                                    <td>{{ session.location.street }}, {{ session.location.city }}</td>
+                                    <td>{{ session.location.capacity }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>Keine Sessions für diesen Kurs vorhanden.</p>
+                {% endif %}
+            </div>
 
-                        {% else %}
-
-                            <tr>
-                                <td>Keine Sessions für diesen Kurs vorhanden.</td>
-                            </tr>
-
-                        {% endfor %}
-
-                    {% endfor %}
-                </tbody>
-            </table>
+            <hr>
+        {% endfor %}
     </div>
-
 {% endblock %}

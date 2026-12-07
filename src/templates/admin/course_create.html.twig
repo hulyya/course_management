@@ -1,23 +1,34 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Kurs Erstellung{% endblock %}
+{% block title %}Kurs erstellen{% endblock %}
 
 {% block body %}  
     <div>
-        <div>
+        <a href="/course_management/public/index.php/admin/course">
+            <button type="button">Zurück zur Kursverwaltung</button>
+        </a>
+    </div>
+
+    <div>
+        <h2>Kurs erstellen:</h2>
+
+        <form action="/course_management/public/index.php/admin/course/create/save" method="POST">
             <div>
-                <h2>Kurs erstellen</h2>
-            </div>
-            <form action="/course_management/public/index.php/admin/create/save" method="POST">
                 <label for="title">Titel:</label>
                 <input type="text" id="title" name="title" required>
+
                 <label for="description">Beschreibung:</label>
                 <input type="text" id="description" name="description" required>
-                <label for="status">Status:</label>
-                <input type="checkbox" id="status" name="status" value="1">
-          
-                <h2>Sessions hinzufügen</h2>
-            
+
+                <label for="status">Aktiv:</label>
+                <input type="checkbox" id="status" name="status" value="1" checked>
+            </div>
+
+            <hr>
+
+            <h3>Sessions hinzufügen:</h3>
+
+            <div>
                 <label>Startzeit:</label>
                 <input type="datetime-local" name="start_time" required>
 
@@ -41,39 +52,41 @@
                         </option>
                     {% endfor %}
                 </select>
+            </div>
 
-                <div data-repeat-container="new_sessions"></div>
-                <div>
-                    <button type="button" data-repeat-add="new_sessions">Session hinzufügen</button>
-                    <button type="submit">Speichern</button>
-                </div>
-            </form>
+            <div data-repeat-container="new_sessions"></div>
 
-            <template data-repeat-template="new_sessions">
-                <div>
-                    <label>Startzeit:</label>
-                    <input type="datetime-local" name="new_sessions[__i__][start_time]" required>
+            <p>
+                <button type="button" data-repeat-add="new_sessions">Session hinzufügen</button>
+                <button type="submit">Speichern</button>
+            </p>
+        </form>
 
-                    <label>Endzeit:</label>
-                    <input type="datetime-local" name="new_sessions[__i__][end_time]" required>
+        <template data-repeat-template="new_sessions">
+            <div>
+                <hr>
+                <label>Startzeit:</label>
+                <input type="datetime-local" name="new_sessions[__i__][start_time]" required>
 
-                    <label>Trainer:</label>
-                    <select name="new_sessions[__i__][trainer_id]" required>
-                        {% for trainer in data.trainers %}
-                            <option value="{{ trainer.id }}">{{ trainer.firstname }} {{ trainer.lastname }}</option>
-                        {% endfor %}
-                    </select>
+                <label>Endzeit:</label>
+                <input type="datetime-local" name="new_sessions[__i__][end_time]" required>
 
-                    <label>Ort:</label>
-                    <select name="new_sessions[__i__][location_id]" required>
-                        {% for location in data.locations %}
-                            <option value="{{ location.id }}">{{ location.name }}</option>
-                        {% endfor %}
-                    </select>
+                <label>Trainer:</label>
+                <select name="new_sessions[__i__][trainer_id]" required>
+                    {% for trainer in data.trainers %}
+                        <option value="{{ trainer.id }}">{{ trainer.firstname }} {{ trainer.lastname }}</option>
+                    {% endfor %}
+                </select>
 
-                    <button type="button" onclick="this.parentElement.remove()">Entfernen</button>
-                </div>
-            </template>
-        </div>
+                <label>Ort:</label>
+                <select name="new_sessions[__i__][location_id]" required>
+                    {% for location in data.locations %}
+                        <option value="{{ location.id }}">{{ location.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="button" onclick="this.parentElement.remove()">Entfernen</button>
+            </div>
+        </template>
     </div>
 {% endblock %}
