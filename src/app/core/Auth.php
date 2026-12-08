@@ -4,6 +4,7 @@ namespace src\app\core;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+
 use src\app\repository\UserRepository;
 use src\app\view\auth\Login;
 
@@ -18,13 +19,22 @@ class Auth {
     public static function login(Request $request): Response {
         $userRepositoryObject = new UserRepository();
         $view = new Login();
-        
+        $session = $request->getSession();
+
+        if ($session->has('user_id') ){
+            return match ($session->get('role')) {
+                'admin'    => new RedirectResponse('/course_management/public/index.php/admin/course'),
+                'trainer'  => new RedirectResponse('/course_management/public/index.php/trainer/course'),
+                'employee' => new RedirectResponse('/course_management/public/index.php/employee/course'),
+                default    => new RedirectResponse('/course_management/public/index.php/employee/course')
+            };
+        }
         if ($request->isMethod('POST')) {
-            $email = $request->request->get('email', '');
-            $password = $request->request->get('password', '');
-            $user = $userRepositoryObject->getUserByEmail($email);
-            //echo password_hash('123', PASSWORD_DEFAULT);
-            //exit();
+        $email = $request->request->get('email', '');
+        $password = $request->request->get('password', '');
+        $user = $userRepositoryObject->getUserByEmail($email);
+        //echo password_hash('123', PASSWORD_DEFAULT);
+        //exit();
 
             if ($user && password_verify($password, $user->getPassword())) {
                 $session = $request->getSession();
@@ -36,7 +46,7 @@ class Auth {
                     'admin'    => new RedirectResponse('/course_management/public/index.php/admin/course'),
                     'trainer'  => new RedirectResponse('/course_management/public/index.php/trainer/course'),
                     'employee' => new RedirectResponse('/course_management/public/index.php/employee/course'),
-                    default    => new RedirectResponse('/course_management/public/index.php/login'),
+                    default    => new RedirectResponse('/course_management/public/index.php/login')
                 };
             }
             $error = 'E-Mail oder Passwort ist falsch.';
