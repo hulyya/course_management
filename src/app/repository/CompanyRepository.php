@@ -18,12 +18,14 @@ class CompanyRepository {
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "INSERT INTO companies 
-                                (name, 
+                                (state,
+                                name, 
                                 contact_person, 
                                 contact_email) 
 
                                 VALUES 
-                                (:name, 
+                                (1,
+                                :name, 
                                 :contact_person,
                                 :contact_email)"
                                 );
@@ -52,11 +54,39 @@ class CompanyRepository {
         $companies = [];
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
             $companies[] = new Company(
-                $data['id'], 
                 $data['state'], 
                 $data['name'], 
                 $data['contact_person'], 
-                $data['contact_email']
+                $data['contact_email'],
+                $data['id']
+            );
+        }
+        return $companies;
+    }
+
+
+
+    /**
+     * Summary of loadAllCourses
+     * @return Company[]
+     */
+    public function loadAllCourses():array{
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "SELECT * 
+                                FROM companies
+                                WHERE state = 1"
+                                );
+
+        $stmt->execute();
+        $companies = [];
+        while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+            $companies[] = new Company(
+                $data['state'], 
+                $data['name'], 
+                $data['contact_person'], 
+                $data['contact_email'],
+                $data['id']
             );
         }
         return $companies;
@@ -156,11 +186,11 @@ class CompanyRepository {
         $data = $stmt->fetch(\PDO::FETCH_ASSOC);
         if($data){
             return new Company(
-                (int) $data['id'],
                 (bool) $data['state'],
                 $data['name'],
                 $data['contact_person'],
-                $data['contact_email']
+                $data['contact_email'],
+                (int) $data['id']
             );
         }
     return null;

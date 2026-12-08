@@ -2,7 +2,7 @@
 namespace src\app\model;
 
 class Location {
-    private int $id;
+    private ?int $id;
     private bool $state;
     private string $name;
     private string $street;
@@ -10,7 +10,7 @@ class Location {
     private string $room;
     private int $capacity;
 
-    function __construct(int $id, bool $state, string $name, string $street, string $city, string $room, int $capacity) {
+    function __construct(bool $state, string $name, string $street, string $city, string $room, int $capacity, ?int $id = null) {
         $this->id = $id;
         $this->state = $state;
         $this->name = $name;
@@ -32,7 +32,7 @@ class Location {
         ];
     }       
 
-    public function getId(): int {
+    public function getId(): ?int {
         return $this->id;
     }
     public function getState(): bool {
@@ -54,13 +54,7 @@ class Location {
         return $this->capacity;
     }
 
-    
-    public function setId(int $id): void {
-        $this->id = $id;
-    }
-    public function setState(bool $state): void {
-        $this->state = $state;
-    }
+
     public function setName(string $name): void {
         $this->name = $name;
     }

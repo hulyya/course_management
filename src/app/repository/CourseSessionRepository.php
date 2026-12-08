@@ -8,8 +8,17 @@ use src\app\core\DB;
 
 class CourseSessionRepository {
     private DB $db;
+    private UserRepository $userRepository;
+    private LocationRepository $locationRepository;
+    private CompanyRepository $companyRepository;
+    private CourseRepository $courseRepository;
+    
     function __construct() {
         $this->db = new DB();
+        $this->userRepository = new UserRepository();
+        $this->locationRepository = new LocationRepository();
+        $this->companyRepository = new CompanyRepository();
+        $this->courseRepository = new CourseRepository();
     }
 
 
@@ -24,13 +33,15 @@ class CourseSessionRepository {
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "INSERT INTO course_sessions 
-                                (course_id, 
+                                (state,
+                                course_id, 
                                 start_time, 
                                 end_time, 
                                 location_id, 
                                 trainer_id) 
                                  VALUES 
-                                (:course_id, 
+                                (1,
+                                :course_id, 
                                 :start_time, 
                                 :end_time, 
                                 :location_id, 
@@ -39,8 +50,8 @@ class CourseSessionRepository {
 
         return $stmt->execute ([
             ':course_id'    => $courseSession->getCourse()->getId(),
-            ':start_time'   => $courseSession->getStartTime()->format('H:i:s'),
-            ':end_time'     => $courseSession->getEndTime()->format('H:i:s'),
+            ':start_time'   => $courseSession->getStartTime()->format('Y-m-d H:i:s'),
+            ':end_time'     => $courseSession->getEndTime()->format('Y-m-d H:i:s'),
             ':location_id'  => $courseSession->getLocation()->getId(),
             ':trainer_id'   => $courseSession->getTrainer()->getId()
         ]);
@@ -67,14 +78,14 @@ class CourseSessionRepository {
 
         $course_sessions = [];
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
-            $course_sessions[] = new CourseSession(
-                (int) $data['id'],
-                new \DateTime($data['start_time']),
-                new \DateTime($data['end_time']),
-                (new UserRepository())->getUserbyId((int) $data['trainer_id']),
-                (new LocationRepository())->getLocationById((int) $data['location_id']),
-                (new CourseRepository())->getCourseById((int) $data['course_id'])
-            );
+        new CourseSession(
+            new \DateTime($data['start_time']),
+            new \DateTime($data['end_time']),
+            $this->userRepository->getUserById((int) $data['trainer_id']),
+            $this->locationRepository->getLocationById((int) $data['location_id']),
+            $this->courseRepository->getCourseById((int) $data['course_id']),
+            (int) $data['id']
+        );
         }
         return $course_sessions;
     }
@@ -150,13 +161,13 @@ class CourseSessionRepository {
         $courseRepo   = new CourseRepository();
         $course_sessions = [];
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
-            $course_sessions[] = new CourseSession(
-                (int) $data['id'], 
-                new \DateTime($data['start_time']), 
-                new \DateTime($data['end_time']), 
-                $userRepo->getUserById((int) $data['trainer_id']),
-                $locationRepo->getLocationById((int) $data['location_id']),
-                $courseRepo->getCourseById((int) $data['course_id'])
+            new CourseSession(
+                new \DateTime($data['start_time']),
+                new \DateTime($data['end_time']),
+                $this->userRepository->getUserById((int) $data['trainer_id']),
+                $this->locationRepository->getLocationById((int) $data['location_id']),
+                $this->courseRepository->getCourseById((int) $data['course_id']),
+                (int) $data['id']
             );
         }
         return $course_sessions;
@@ -182,14 +193,14 @@ class CourseSessionRepository {
         ]);
         $data =$stmt->fetch(\PDO::FETCH_ASSOC);
         if ($data) {
-            return new CourseSession(
-                (int) $data['id'],
+            new CourseSession(
                 new \DateTime($data['start_time']),
                 new \DateTime($data['end_time']),
-                (new UserRepository())->getUserById((int) $data['trainer_id']),
-                (new LocationRepository())->getLocationById((int) $data['location_id']),
-                (new CourseRepository())->getCourseById((int) $data['course_id'])
-            );
+                $this->userRepository->getUserById((int) $data['trainer_id']),
+                $this->locationRepository->getLocationById((int) $data['location_id']),
+                $this->courseRepository->getCourseById((int) $data['course_id']),
+                (int) $data['id']
+            );  
         }
         return null;
     }
@@ -197,25 +208,25 @@ class CourseSessionRepository {
 
 
     public function getCourseSessionById(int $id): ?CourseSession {
-    $pdo  = $this->db->getConnection();
-    $stmt = $pdo->prepare(
-        "SELECT *
-         FROM course_sessions
-         WHERE id = :id"
-    );
+    $pdo    = $this->db->getConnection();
+    $stmt   = $pdo->prepare(
+                            "SELECT *
+                            FROM course_sessions
+                            WHERE id = :id"
+                            );
 
     $stmt->execute([
         'id' => $id
     ]);
     $data = $stmt->fetch(\PDO::FETCH_ASSOC);
     if ($data) {
-        return new CourseSession(
-            (int) $data['id'],
+        new CourseSession(
             new \DateTime($data['start_time']),
             new \DateTime($data['end_time']),
-            (new UserRepository())->getUserById((int) $data['trainer_id']),
-            (new LocationRepository())->getLocationById((int) $data['location_id']),
-            (new CourseRepository())->getCourseById((int) $data['course_id'])
+            $this->userRepository->getUserById((int) $data['trainer_id']),
+            $this->locationRepository->getLocationById((int) $data['location_id']),
+            $this->courseRepository->getCourseById((int) $data['course_id']),
+            (int) $data['id']
         );
     }
     return null;
@@ -228,15 +239,14 @@ class CourseSessionRepository {
      * @return array
      */
     public function getAllTrainers(): array {
-        $pdo = $this->db->getConnection();
-        $stmt = $pdo->prepare(
-            "SELECT u.id, u.firstname, u.lastname 
-            FROM users u
-            INNER JOIN roles r ON u.role_id = r.id
-            WHERE r.name = :role AND u.state = 1"
-        );
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "SELECT u.id, u.firstname, u.lastname 
+                                FROM users u
+                                INNER JOIN roles r ON u.role_id = r.id
+                                WHERE r.name = :role AND u.state = 1"
+                                );
         $stmt->execute([':role' => 'trainer']);
-
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
@@ -252,7 +262,8 @@ class CourseSessionRepository {
                         id,
                         name 
                         FROM locations 
-                        WHERE state = 1");
+                        WHERE state = 1"
+                        );
 
     return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }

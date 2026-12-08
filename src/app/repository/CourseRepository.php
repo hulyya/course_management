@@ -20,10 +20,12 @@ class CourseRepository {
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "INSERT INTO courses 
-                                (title, 
+                                (state,
+                                title, 
                                 description) 
                                 VALUES 
-                                (:title, 
+                                (1,
+                                :title, 
                                 :description)"
                                 );
 
@@ -64,12 +66,35 @@ class CourseRepository {
 
         $courses = [];
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
-            $courses[] = new Course(
-                $data['id'],  
+            $courses[] = new Course(  
                 $data['title'], 
                 $data['description'], 
                 $data['state'], 
-                []
+                [],
+                $data['id']
+            );
+        }
+        return $courses;
+    }
+
+
+
+    public function loadAllStates():array{
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->query(
+                            "SELECT * 
+                            FROM courses
+                            WHERE state = 1"
+                            );
+
+        $courses = [];
+        while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+            $courses[] = new Course(  
+                $data['title'], 
+                $data['description'], 
+                $data['state'], 
+                [],
+                $data['id']
             );
         }
         return $courses;
@@ -124,7 +149,7 @@ class CourseRepository {
      * @param int $id
      * returns a course from the database by id
      */
-    public function getCourseById(int $id){
+    public function getCourseById(int $id):?Course{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "SELECT * 
@@ -135,14 +160,15 @@ class CourseRepository {
         $stmt->execute([
             ':id' => $id
         ]);
+
         $data = $stmt->fetch(\PDO::FETCH_ASSOC);
         if ($data) {
             return new Course(
-                $data['id'], 
-                $data['title'], 
-                $data['description'], 
-                $data['state'], 
-                []
+                (string) $data['title'],
+                (string) $data['description'],
+                (bool) $data['state'],
+                [],
+                (int) $data['id']
             );
         }
         return null;

@@ -4,14 +4,14 @@ namespace src\app\model;
 use DateTime;
 
 class CourseSession {
-    private int $id;
+    private ?int $id;
     private DateTime $start_time;
     private DateTime $end_time;
     private User $trainer;
     private Location $location;
     private Course $course;
 
-    function __construct(int $id, DateTime $start_time, DateTime $end_time, User $trainer, Location $location, Course $course) {
+    function __construct(DateTime $start_time, DateTime $end_time, User $trainer, Location $location, Course $course, ?int $id = null) {
         $this->id = $id;
         $this->start_time = $start_time;
         $this->end_time = $end_time;
@@ -31,9 +31,9 @@ class CourseSession {
         ];
     }
 
-    public function getId(): int {
+    public function getId(): ?int {
         return $this->id;
-    } 
+    }
     public function getStartTime(): DateTime {
         return $this->start_time;
     }
@@ -50,9 +50,6 @@ class CourseSession {
         return $this->course;
     }
 
-    public function setId(int $id): void {
-        $this->id = $id;
-    } 
     public function setStartTime(DateTime $start_time): void {
         $this->start_time = $start_time;
     }

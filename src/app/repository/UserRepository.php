@@ -5,8 +5,10 @@ use src\app\model\User;
 use src\app\repository\CompanyRepository;
 class UserRepository{
     private DB $db;
+    private CompanyRepository $companyRepository;
     function __construct() {
         $this->db = new DB();
+        $this->companyRepository = new CompanyRepository();
     }
  
 
@@ -28,7 +30,7 @@ class UserRepository{
                                 role_id, 
                                 company_id) 
                                 VALUES 
-                                (:state, 
+                                (1, 
                                 :firstname, 
                                 :lastname, 
                                 :email, 
@@ -40,7 +42,6 @@ class UserRepository{
                                 );
 
         return $stmt->execute ([
-            ':state'            => (int)$user->getState(),
             ':firstname'        => $user->getFirstname(),
             ':lastname'         => $user->getLastname(),
             ':email'            => $user->getEmail(),
@@ -67,15 +68,15 @@ class UserRepository{
         $stmt->execute();
         $users = [];
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
-            $users[] = new User(
-                $data['id'], 
+            $users[] = new User( 
                 $data['state'], 
                 $data['firstname'], 
                 $data['lastname'], 
                 $data['email'], 
                 '',
                 $data['role'] ?? 'Unbekannt',
-                (new CompanyRepository())->getCompanyById((int) $data['company_id'])
+                $this->companyRepository->getCompanyById((int) $data['company_id']),
+                $data['id']
             );
         }
         return $users;
@@ -220,15 +221,15 @@ class UserRepository{
         $data = $stmt->fetch(\PDO::FETCH_ASSOC);
 
         if ($data) {
-            return new User(
-                (int) $data['id'],
-                (bool) $data['state'],
-                $data['firstname'],
-                $data['lastname'],
-                $data['email'],
-                $data['password_hash'],
+            return new User( 
+                $data['state'], 
+                $data['firstname'], 
+                $data['lastname'], 
+                $data['email'], 
+                '',
                 $data['role'] ?? 'Unbekannt',
-                (new CompanyRepository())->getCompanyById((int) $data['company_id'])
+                $this->companyRepository->getCompanyById((int) $data['company_id']),
+                $data['id']
             );
         }
         return null;
@@ -263,15 +264,15 @@ class UserRepository{
         ]);
         $data = $stmt->fetch(\PDO::FETCH_ASSOC);
         if($data){
-            return new User(
-                (int) $data['id'], 
-                (bool) $data['state'], 
+            return new User( 
+                $data['state'], 
                 $data['firstname'], 
                 $data['lastname'], 
                 $data['email'], 
-                $data['password_hash'] ?? '', 
-                $data['role'] ?? 'Unbekannt', 
-                (new CompanyRepository())->getCompanyById((int) $data['company_id'])
+                '',
+                $data['role'] ?? 'Unbekannt',
+                $this->companyRepository->getCompanyById((int) $data['company_id']),
+                $data['id']
             );
         }
         return null;

@@ -26,7 +26,7 @@ class LocationRepository {
                                 room, 
                                 capacity) 
                                 VALUES 
-                                (:state,
+                                (1,
                                 :name, 
                                 :street, 
                                 :city, 
@@ -35,7 +35,6 @@ class LocationRepository {
                                 );
 
         return $stmt->execute([
-            ':state'    => (int) $location->getState(),
             ':name'     => $location->getName(),
             ':street'   => $location->getStreet(),
             ':city'     => $location->getCity(),
@@ -69,13 +68,13 @@ class LocationRepository {
         $locations = [];
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
             $locations[] = new Location(
-                $data['id'], 
                 $data['state'],
                 $data['name'], 
                 $data['street'], 
                 $data['city'], 
                 $data['room'], 
-                $data['capacity']
+                $data['capacity'],
+                $data['id']
             );
         }
         return $locations;
@@ -146,7 +145,7 @@ class LocationRepository {
                                 );
         return $stmt->execute([
             ':id'       => $location->getId(),
-            ':state'    => $location->getState()
+            ':state'    => (int)$location->getState()
         ]);
     }
 
@@ -200,13 +199,13 @@ class LocationRepository {
         $data = $stmt ->fetch(\PDO::FETCH_ASSOC);
         if($data){
             return new Location(
-                $data['id'],
                 $data['state'],
                 $data['name'],
                 $data['street'],
                 $data['city'],
                 $data['room'],
-                $data['capacity']
+                $data['capacity'],
+                $data['id']
             );
         }
         return null;

@@ -2,7 +2,7 @@
 namespace src\app\model;
 
 class User {
-    private int $id;
+    private ?int $id;
     private bool $state;
     private string $firstname;
     private string $lastname;
@@ -11,7 +11,7 @@ class User {
     private string $role;
     private Company $company;
 
-    function __construct(int $id, bool $state, string $firstname, string $lastname, string $email, string $password_hash, string $role, Company $company) {
+    function __construct(bool $state, string $firstname, string $lastname, string $email, string $password_hash, string $role, Company $company, ?int $id = null) {
         $this->id = $id;
         $this->state = $state;
         $this->firstname = $firstname;
@@ -35,7 +35,7 @@ class User {
         ];  
     }
 
-    public function getId(): int {
+    public function getId(): ?int {
         return $this->id;
     }
     public function getState(): bool {
@@ -60,9 +60,6 @@ class User {
         return $this->company;
     }
     
-    public function setId(int $id): void {
-        $this->id = $id;
-    }
     public function setState(bool $state): void {
         $this->state = $state;
     }   
@@ -83,8 +80,6 @@ class User {
     }
     public function setCompany(Company $company): void {
         $this->company = $company;
-    }
-    
+    }   
 }
-
 ?>

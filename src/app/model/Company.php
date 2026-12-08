@@ -2,13 +2,13 @@
 namespace src\app\model;
 
 class Company {
-    private int $id;
+    private ?int $id;
     private bool $state;
     private string $name;
     private string $contact_person;
     private string $contact_email;
 
-    function __construct(int $id, bool $state, string $name, string $contact_person, string $contact_email){
+    function __construct(bool $state, string $name, string $contact_person, string $contact_email, ?int $id = null){
         $this->id = $id;
         $this->state = $state;
         $this->name = $name;
@@ -26,7 +26,7 @@ class Company {
         ];
     }
 
-    public function getId(): int {
+    public function getId(): ?int {
         return $this->id;
     }
     public function getState(): bool {
@@ -42,9 +42,7 @@ class Company {
         return $this->contact_email;
     }
 
-    public function setId(int $id): void {
-        $this->id = $id;
-    }
+    
     public function setState(bool $state): void {
         $this->state = $state;
     }

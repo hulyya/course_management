@@ -3,14 +3,14 @@ namespace src\app\model;
 use DateTime;
 
 class Registration {
-    private int $id;
+    private ?int $id;
     private User $user;
     private string $registration_state;
     private CourseSession $session;
     private  ?DateTime $cancelled_at;
     private ?String $cancellation_reason;
 
-    function __construct(int $id, User $user, string $registration_state, CourseSession $session, ?DateTime $cancelled_at = null, ?string $cancellation_reason = null) {
+    function __construct(User $user, string $registration_state, CourseSession $session, ?DateTime $cancelled_at = null, ?string $cancellation_reason = null, ?int $id = null) {
         $this->id = $id;
         $this->user = $user;
         $this->registration_state = $registration_state;
@@ -30,7 +30,7 @@ class Registration {
         ];
     }
 
-    public function getId(): int {
+    public function getId(): ?int {
         return $this->id;
     }
     public function getUser(): User {
@@ -49,9 +49,6 @@ class Registration {
         return $this->cancellation_reason;
     }
     
-    public function setId(int $id): void {
-        $this->id = $id;
-    }
     public function setUser(User $user): void {
         $this->user = $user;
     }
