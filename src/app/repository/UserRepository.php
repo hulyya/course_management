@@ -12,32 +12,28 @@ class UserRepository{
     }
  
 
-
-    /**
-     * Summary of save
-     * @param User $user
-     * saves a user to the database 
-     */ 
     public function save(User $user){
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "INSERT INTO users 
-                                (state,
-                                firstname, 
-                                lastname, 
-                                email, 
-                                password_hash, 
-                                role_id, 
-                                company_id) 
+                                    (state,
+                                    firstname, 
+                                    lastname, 
+                                    email, 
+                                    password_hash, 
+                                    role_id, 
+                                    company_id) 
                                 VALUES 
-                                (1, 
-                                :firstname, 
-                                :lastname, 
-                                :email, 
-                                :password_hash,
-                                (SELECT id 
+                                    (1, 
+                                    :firstname, 
+                                    :lastname, 
+                                    :email, 
+                                    :password_hash,
+                                (SELECT 
+                                    id 
                                 FROM roles 
-                                WHERE name = :role), 
+                                WHERE 
+                                    name = :role), 
                                 :company_id)"
                                 );
 
@@ -51,16 +47,13 @@ class UserRepository{
         ]);
     }
 
- 
 
-    /**
-     * Summary of load
-     * loads all users from the database
-     */
     public function load():array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
-                                "SELECT users.*, roles.name AS role
+                                "SELECT 
+                                    users.*, 
+                                    roles.name AS role
                                 FROM users
                                 LEFT JOIN roles ON users.role_id = roles.id"
                                 );
@@ -83,12 +76,6 @@ class UserRepository{
     }
 
 
-
-    /**
-     * Summary of delete
-     * @param int $id
-     * deletes a user from the database 
-     */
     public function delete(int $id):bool{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -102,12 +89,6 @@ class UserRepository{
     }
 
 
-
-    /**
-     * Summary of update
-     * @param User $user
-     * updates a user in the database
-     */
     public function update(User $user): bool {
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -134,12 +115,6 @@ class UserRepository{
     }
 
 
-    
-    /**
-     * Summary of changeState
-     * @param User $user
-     * changes the state of a user in the database
-     */
     public function changeState(User $user):bool{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -155,20 +130,17 @@ class UserRepository{
     }
 
 
-
-    /**
-     * Summary of getAllTrainer
-     * to get all trainer from users for dropdown form
-     */
     public function getAllTrainer():array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo ->prepare(
                                  "SELECT 
-                                users.id, 
-                                users.firstname, 
-                                users.lastname 
+                                    users.id, 
+                                    users.firstname, 
+                                    users.lastname 
                                 FROM users
+                                
                                 LEFT JOIN roles ON users.role_id = roles.id
+                                
                                 WHERE roles.name = 'trainer'"
                                );
 
@@ -177,45 +149,37 @@ class UserRepository{
     }
 
 
-
-    /**
-     * Summary of getAllRoles
-     */
     public function getAllRoles():array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->query(
                             "SELECT 
-                            id, 
-                            name 
+                                id, 
+                                name 
                             FROM roles"
                             );
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }    
     
-    
 
-    /**
-     * Summary of getUserByEmail
-     * @param string $email
-     * @return User|null
-     */
     public function getUserByEmail(string $email): ?User {
-        $pdo  = $this->db->getConnection();
-        $stmt = $pdo->prepare(
-            "SELECT
-                users.id,
-                users.state,
-                users.firstname,
-                users.lastname,
-                users.email,
-                users.password_hash,
-                users.company_id,
-                roles.name AS role
-            FROM users
-            LEFT JOIN roles ON users.role_id = roles.id
-            WHERE users.email = :email"
-        );
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "SELECT
+                                    users.id,
+                                    users.state,
+                                    users.firstname,
+                                    users.lastname,
+                                    users.email,
+                                    users.password_hash,
+                                    users.company_id,
+                                    roles.name AS role
+                                FROM users
+                                
+                                LEFT JOIN roles ON users.role_id = roles.id
+                                
+                                WHERE users.email = :email"
+                                );
 
         $stmt->execute([':email' => $email]);
         $data = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -226,7 +190,7 @@ class UserRepository{
                 $data['firstname'], 
                 $data['lastname'], 
                 $data['email'], 
-                '',
+                $data['password_hash'],
                 $data['role'] ?? 'Unbekannt',
                 $this->companyRepository->getCompanyById((int) $data['company_id']),
                 $data['id']
@@ -236,26 +200,22 @@ class UserRepository{
     }
     
 
-
-    /**
-     * Summary of getUserById
-     * @param int $id   
-     * loads a user from the database for session
-     */
     public function getUserById(int $id){
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "SELECT 
-                                users.id, 
-                                users.state, 
-                                users.firstname, 
-                                users.lastname, 
-                                users.email, 
-                                users.password_hash,
-                                users.company_id,
-                                roles.name AS role
+                                    users.id, 
+                                    users.state, 
+                                    users.firstname, 
+                                    users.lastname, 
+                                    users.email, 
+                                    users.password_hash,
+                                    users.company_id,
+                                    roles.name AS role
                                 FROM users
+
                                 LEFT JOIN roles ON users.role_id = roles.id
+                                
                                 WHERE users.id = :id"
                                 );
 

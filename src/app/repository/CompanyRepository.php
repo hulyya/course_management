@@ -9,26 +9,22 @@ class CompanyRepository {
         $this->db = new DB();
     }
 
-    /**
-     * Summary of save
-     * @param Company $company    
-     * saves a company to the database
-     */
+
     public function save(Company $company){
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "INSERT INTO companies 
-                                (state,
-                                name, 
-                                contact_person, 
-                                contact_email) 
+                                    (state,
+                                    name, 
+                                    contact_person, 
+                                    contact_email) 
 
                                 VALUES 
-                                (1,
-                                :name, 
-                                :contact_person,
-                                :contact_email)"
-                                );
+                                    (1,
+                                    :name, 
+                                    :contact_person,
+                                    :contact_email)"    
+                                    );
 
         return $stmt->execute ([
             ':name'             => $company->getName(),
@@ -38,11 +34,6 @@ class CompanyRepository {
     }
 
 
-
-    /**
-     * Summary of load
-     * loads all companies from the database
-     */
     public function load():array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -65,11 +56,6 @@ class CompanyRepository {
     }
 
 
-
-    /**
-     * Summary of loadAllCourses
-     * @return Company[]
-     */
     public function loadAllCourses():array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -93,12 +79,6 @@ class CompanyRepository {
     }
 
 
-
-    /**
-     * Summary of delete
-     * @param int $id
-     * @return bool
-     */
     public function delete(int $id):bool{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -112,20 +92,14 @@ class CompanyRepository {
     }
 
 
-
-    /**
-     * Summary of update
-     * @param Company $company
-     * updates a company in the database
-     */
     public function update(Company $company):bool{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "UPDATE companies 
                                  SET 
-                                 name = :name, 
-                                 contact_person = :contact_person, 
-                                 contact_email = :contact_email
+                                    name = :name, 
+                                    contact_person = :contact_person, 
+                                    contact_email = :contact_email
                                  WHERE id = :id"
                                 );
 
@@ -138,12 +112,6 @@ class CompanyRepository {
     }
 
 
-
-    /**
-     * Summary of changeState
-     * @param Company $company
-     * changes the state of a company in the database
-     */
     public function changeState(Company $company):bool{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -160,21 +128,15 @@ class CompanyRepository {
     }
 
 
-
-    /**
-     * Summary of getCompanyById
-     * 
-     */
     public function getCompanyById(int $id){
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "SELECT
-                                id,
-                                state,
-                                name,
-                                contact_person,
-                                contact_email
-
+                                    id,
+                                    state,
+                                    name,
+                                    contact_person,
+                                    contact_email
                                 FROM companies
                                 WHERE id = :id"
                                 );
@@ -197,16 +159,12 @@ class CompanyRepository {
     }
 
 
-
-    /**
-     * Summary of getAllCompanies
-     */
     public function getAllCompanies():array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "SELECT
-                                companies.id,
-                                companies.name
+                                    companies.id,
+                                    companies.name
                                 FROM companies"
                                 );
 

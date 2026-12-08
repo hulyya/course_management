@@ -130,7 +130,6 @@ class CourseController {
         $data->save($course);
         $courseObj = $data->getCourseById($data->getLastCourseId());
         $session = new CourseSession(
-            0,
             new \DateTime(trim($request->request->get('start_time'))),
             new \DateTime(trim($request->request->get('end_time'))),
             $this->userRepository->getUserById($request->request->getInt('trainer_id')),
@@ -142,34 +141,31 @@ class CourseController {
     }
 
     public function editCourse(Request $request, $id){
-        $id          = (int) $id;
         $title       = trim($request->request->get('title'));
         $description = trim($request->request->get('description'));
-        $course = new Course($id, $title, $description, true, []);
+        $course = new Course($title, $description, true, []);
         $this->courseRepository->update($course);
         $courseObj = $this->courseRepository->getCourseById($id);
         $sessionRepo  = $this->courseSessionRepository;
         $userRepo     = $this->userRepository;
         $locationRepo = $this->locationRepository;
 
-        foreach ($request->request->all('sessions') as $sessionId => $s) {
+        foreach ($request->request->all('sessions') as $sessionId => $data) {
             $session = new CourseSession(
-                (int) $sessionId,
-                new \DateTime($s['start_time']),
-                new \DateTime($s['end_time']),
-                $userRepo->getUserById((int) $s['trainer_id']),
-                $locationRepo->getLocationById((int) $s['location_id']),
+                new \DateTime($data['start_time']),
+                new \DateTime($data['end_time']),
+                $userRepo->getUserById((int) $data['trainer_id']),
+                $locationRepo->getLocationById((int) $data['location_id']),
                 $courseObj
             );
             $this->courseSessionRepository->update($session);
         }
-        foreach ($request->request->all('new_sessions') as $s) {
+        foreach ($request->request->all('new_sessions') as $data) {
             $newSession = new CourseSession(
-                0,
-                new \DateTime($s['start_time']),
-                new \DateTime($s['end_time']),
-                $userRepo->getUserById((int) $s['trainer_id']),
-                $locationRepo->getLocationById((int) $s['location_id']),
+                new \DateTime($data['start_time']),
+                new \DateTime($data['end_time']),
+                $userRepo->getUserById((int) $data['trainer_id']),
+                $locationRepo->getLocationById((int) $data['location_id']),
                 $courseObj
             );
             $sessionRepo->save($newSession);
@@ -203,7 +199,7 @@ class CourseController {
         $courseId    = $request->request->getInt('courseId');
         $courseObj   = $this->courseRepository->getCourseById($courseId);
 
-        $session = new CourseSession(0, $startObj, $endObj, $trainerObj, $locationObj, $courseObj);
+        $session = new CourseSession($startObj, $endObj, $trainerObj, $locationObj, $courseObj);
         $this->courseSessionRepository->save($session);
         return new RedirectResponse('/course_management/public/index.php/admin/course/edit/' . $courseId);
     }
@@ -212,7 +208,6 @@ class CourseController {
         $trainers  = $this->userRepository->getAllTrainer();
         $locations = $this->locationRepository->getAllLocations();
         $formData = [
-            'id'         => 0,
             'start_time' => '',
             'end_time'   => '',
             'trainer'    => 0,
@@ -222,7 +217,6 @@ class CourseController {
             'locations'  => $locations,
         ];
         if ($request->isMethod('POST') && $request->request->has('edit_id')) {
-            $formData['id']         = (int) $request->request->get('edit_id');
             $formData['start_time'] = trim($request->request->get('start_time'));
             $formData['end_time']   = trim($request->request->get('end_time'));
             $formData['trainer']    = $request->request->getInt('trainer');
@@ -230,7 +224,6 @@ class CourseController {
             $formData['courseId']   = $request->request->getInt('courseId');
 
             $session = new CourseSession(
-                $formData['id'],
                 new \DateTime($formData['start_time']),
                 new \DateTime($formData['end_time']),
                 $this->userRepository->getUserById($formData['trainer']),

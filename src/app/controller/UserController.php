@@ -12,25 +12,25 @@ use src\app\repository\CompanyRepository;
 use src\app\repository\UserRepository;
 
 class UserController{
+
+    private UserRepository $userRepository;
+    private CompanyRepository $companyRepository;
+
+    public function __construct(){
+        $this->userRepository = new UserRepository();
+        $this->companyRepository = new CompanyRepository();
+    }
     
-    /**
-     * Summary of adminUserSite
-     * @return Response
-     */
+
     public function adminUserSite():Response{
         $user = $this->listAllUsers();
         $view = new AdminUser();
         $view->setData($user);
         return new Response($view->render());
     }
-
-    /**
-     * Summary of adminCreateUserSite
-     * @return Response
-     */
     public function adminCreateUserSite(){
-        $company = (new CompanyRepository())->getAllCompanies();
-        $role = (new UserRepository())->getAllRoles();
+        $company = $this->companyRepository->getAllCompanies();
+        $role = $this->userRepository->getAllRoles();
 
         $view = new AdminUserCreate();
         $view->setData([
@@ -39,37 +39,19 @@ class UserController{
         ]);
         return new Response($view->render());
     }
-
-    /**
-     * Summary of adminEditUserSite
-     * @param Request $request
-     * @param mixed $id
-     * @return Response
-     */
     public function adminEditUserSite(Request $request, $id):Response{
         $user = $this->showUser($id);
         $view = new AdminUserEdit();
         $data = [
             "user" => $user,
-            "role" => (new UserRepository())->getAllRoles(),
-            "company" => (new CompanyRepository())->getAllCompanies()
+            "role" => $this->userRepository->getAllRoles(),
+            "company" => $this->companyRepository->getAllCompanies()
         ]; 
         $view->setData($data);
         return new Response($view->render());
     }
 
-    /**
-     * Summary of trainerUserSite
-     */
-    public function trainerUserSite(){
 
-    }
-
-    /**
-     * Summary of createUser
-     * @param Request $request
-     * @return RedirectResponse
-     */
     public function createUser(Request $request){
         $firstname = trim((string) $request->request->get('firstname'));
         $lastname  = trim((string) $request->request->get('lastname'));
@@ -78,26 +60,18 @@ class UserController{
         $companyId = $request->request->get('company_id');
         $status    = $request->request->has('status');
 
-        if ($firstname !== '' && $lastname !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && $roleId && $companyId) {
-            $companyRepo = new CompanyRepository();            
+        if ($firstname !== '' && $lastname !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && $roleId && $companyId) {          
             $passwordHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
-            $companyObj   = $companyRepo->getCompanyById($companyId);
+            $companyObj   = $this->companyRepository->getCompanyById($companyId);
 
-            $user = new User(0, $status, $firstname, $lastname, $email, $passwordHash, $roleId, $companyObj);     
-            (new UserRepository())->save($user); 
+            $user = new User($status, $firstname, $lastname, $email, $passwordHash, $roleId, $companyObj);     
+            $this->userRepository->save($user); 
             return new RedirectResponse('/course_management/public/index.php/admin/user');
         }
         return new RedirectResponse('/course_management/public/index.php/admin/user/create');
     }
 
-    /**
-     * Summary of editUser
-     * @param Request $request
-     * @param mixed $id
-     * @return RedirectResponse
-     */
     public function editUser(Request $request, $id){ 
-        $id        = (int) $id;
         $firstname = trim((string) $request->request->get('firstname'));        
         $lastname  = trim((string) $request->request->get('lastname'));
         $email     = trim((string) $request->request->get('email'));
@@ -105,50 +79,32 @@ class UserController{
         $companyId = (int) $request->request->get('company_id');
         $status    = $request->request->has('status');
 
-        if ($id > 0 && $firstname !== '' && $lastname !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && $roleId !== '' && $companyId > 0) {
-            $companyRepo = new CompanyRepository();
-            $existingUser = (new UserRepository())->getUserById($id);
-            $companyObj   = $companyRepo->getCompanyById($companyId);
+        if ($firstname !== '' && $lastname !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && $roleId !== '' && $companyId > 0) {
+            $existingUser = $this->userRepository->getUserById($id);
+            $companyObj   = $this->companyRepository->getCompanyById($companyId);
 
-            $user = new User($id, $status, $firstname, $lastname, $email, $existingUser->getPassword(), $roleId, $companyObj);
-            (new UserRepository())->update($user);
+            $user = new User($status, $firstname, $lastname, $email, $existingUser->getPassword(), $roleId, $companyObj);
+            $this->userRepository->update($user);
             return new RedirectResponse('/course_management/public/index.php/admin/user/edit/' . $id);
         }
         return new RedirectResponse('/course_management/public/index.php/admin/user/edit/' . $id);
     }
     
-    /**
-     * Summary of deleteUser
-     * Users should not be deleted 
-     * deleteUser function is only for testing
-     */
     public function deleteUser(Request $request):Response{
-        (new UserRepository())->delete((int) ($request->request->get('delete_id')));
+        $this->userRepository->delete((int) ($request->request->get('delete_id')));
         return new RedirectResponse('/course_management/public/index.php/admin/user');
     }
 
-    /**
-     * Summary of changeUserState
-    */
     public function changeUserState(){
 
     }
 
-    /**
-     * Summary of listAllUsers
-     * @return array
-     */
     private function listAllUsers(){
-        return (new UserRepository())->load();
+        return $this->userRepository->load();
     }
 
-    /**
-     * Summary of showUser
-     * @param int $id
-     * @return User|null
-     */
     private function showUser(int $id){
-        return (new UserRepository())->getUserById($id);
+        return $this->userRepository->getUserById($id);
     }
 }
 ?>

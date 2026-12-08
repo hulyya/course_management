@@ -18,7 +18,6 @@ class Auth {
     public static function login(Request $request): Response {
         $userRepositoryObject = new UserRepository();
         $view = new Login();
-        $error = null;
         
         if ($request->isMethod('POST')) {
             $email = $request->request->get('email', '');
@@ -42,7 +41,7 @@ class Auth {
             }
             $error = 'E-Mail oder Passwort ist falsch.';
         }
-        return new Response($view->render(['error' => $error]), Response::HTTP_OK);
+        return new Response($view->render(), Response::HTTP_OK);
     }
     
     public static function logout(Request $request): RedirectResponse {

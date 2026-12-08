@@ -15,28 +15,33 @@ use src\app\view\employee\EmployeeRegistrationCancel;
 use DateTime;
 
 class RegistrationController{
+
+    private RegistrationRepository $registrationRepository;
+    private CourseSessionRepository $courseSessionRepository;
+
+    public function __construct(){
+        $this->registrationRepository = new RegistrationRepository();
+        $this->courseSessionRepository = new CourseSessionRepository();
+    }
+
     public function employeeRegistrationSite(Request $request): Response {
         $userId = (int) $request->getSession()->get('user_id');
-        $registrationRepo   = new RegistrationRepository();
-        $registrations      = $registrationRepo->getRegistrationByUserId($userId);
+        $registrations      = $this->registrationRepository->getRegistrationByUserId($userId);
         $registrationCounts = [];
-        foreach ($registrations as $reg) {
-            $sessionId = $reg->getSession()->getId();
-            $registrationCounts[$sessionId] = $registrationRepo->countActiveRegistrationsBySessionId($sessionId);
+        foreach ($registrations as $data) {
+            $sessionId = $data->getSession()->getId();
+            $registrationCounts[$sessionId] = $this->registrationRepository->countActiveRegistrationsBySessionId($sessionId);
         }
-
         $view = new EmployeeRegistration();
         $view->setData([
             'registration'       => $registrations,
             'registrationCounts' => $registrationCounts
         ]);
-
         return new Response($view->render());
     }
 
-
     public function cancelRegistrationSite(Request $request, $id): Response{
-        $registration = (new RegistrationRepository())->getRegistrationById($id);
+        $registration = $this->registrationRepository->getRegistrationById($id);
         $view = new EmployeeRegistrationCancel();
         $view->setData([
             'registration' => $registration
@@ -45,49 +50,29 @@ class RegistrationController{
     }
 
     public function cancelRegistration(Request $request, $id): Response {
-        $repository = new RegistrationRepository();
-        
-        $registration = $repository->getRegistrationById((int) $id);
+
+        $registration = $this->registrationRepository->getRegistrationById((int) $id);
         $registration->setRegistrationState('cancelled');
         $registration->setCancelledAt(new \DateTime());
         $registration->setCancellationReason(trim((string) $request->request->get('cancellation_reason')));
 
-        $repository->update($registration); 
+        $this->registrationRepository->update($registration); 
         return new RedirectResponse('/course_management/public/index.php/employee/registrations');
     }
 
-
-
-
-
-    /**
-     * Summary of createSessionRegistration
-     */
     public function createSessionRegistration(){
-        $registration = (new RegistrationRepository())->save();
-        
+        $registration = $this->registrationRepository->save();
     }
 
-
-
-
-
-    /**
-     * Summary of cancelSessionRegistration
-     */
     public function cancelSessionRegistration(){
-
     }
 
-
-
     /**
-     * Summary of listAllRegistrations
      * TRAINER
      */
     public function listAllRegistrations(Request $request, int $id): Response {
-        $registrations = (new RegistrationRepository())->loadBySessionId($id);
-        $session       = (new CourseSessionRepository())->getCourseSessionById($id);
+        $registrations = $this->registrationRepository->loadBySessionId($id);
+        $session       = $this->courseSessionRepository->getCourseSessionById($id);
 
         $view = new RegistrationList();
         $view->setData([
@@ -96,9 +81,5 @@ class RegistrationController{
         ]);
         return new Response($view->render());
     }
-
-
-
 }
-
 ?>

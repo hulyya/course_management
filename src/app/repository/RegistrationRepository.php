@@ -18,6 +18,22 @@ class RegistrationRepository{
     }
 
 
+    private function createRegistrationFromRow(array $data): ?Registration {
+        $user    = $this->userRepository->getUserById((int) $data['user_id']);
+        $session = $this->courseSessionRepository->getCourseSessionById((int) $data['session_id']);
+
+        if ($user === null || $session === null) {
+            return null;
+        }
+        return new Registration(
+            $user,
+            (string) $data['registration_state'],
+            $session,
+            !empty($data['cancelled_at']) ? new DateTime($data['cancelled_at']) : new DateTime(),
+            (string) ($data['cancellation_reason'] ?? ''),
+            (int) $data['id']
+        );
+    }
 
     /**
      * Summary of save
@@ -28,13 +44,13 @@ class RegistrationRepository{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "INSERT INTO registrations 
-                                (user_id, 
-                                session_id, 
-                                registration_state) 
+                                    (user_id, 
+                                    session_id, 
+                                    registration_state) 
                                 VALUES 
-                                (:user_id, 
-                                :session_id, 
-                                :registration_state)"
+                                    (:user_id, 
+                                    :session_id, 
+                                    :registration_state)"
                                 );
 
         return $stmt->execute([
@@ -52,29 +68,26 @@ class RegistrationRepository{
      * returns an array of Registration objects
      */
     public function load(): array {
-        $pdo  = $this->db->getConnection();
-        $stmt = $pdo->prepare(
-            "SELECT 
-            id, 
-            user_id, 
-            session_id, 
-            registration_state, 
-            cancelled_at, 
-            cancellation_reason
-            FROM registrations"
-        );
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "SELECT 
+                                    id, 
+                                    user_id, 
+                                    session_id, 
+                                    registration_state, 
+                                    cancelled_at, 
+                                    cancellation_reason
+                                FROM registrations"
+                                );
+
         $stmt->execute();
         $registrations = [];
 
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
-            $registrations[] = new Registration(
-                $this->userRepository ->getUserById((int) $data['user_id']),
-                (string) $data['registration_state'],
-                $this->courseSessionRepository->getCourseSessionById((int) $data['session_id']),
-                !empty($data['cancelled_at']) ? new DateTime($data['cancelled_at']) : new DateTime(),
-                (string) ($data['cancellation_reason'] ?? ''),
-                (int) $data['id']
-            );
+            $reg = $this->createRegistrationFromRow($data);
+            if ($reg !== null) {
+                $registrations[] = $reg;
+            }
         }
         return $registrations;
     }
@@ -82,7 +95,7 @@ class RegistrationRepository{
 
 
     /**
-     * Summary of upodate
+     * Summary of update
      * updates a registration in the database
      * @param Registration $registration
      */
@@ -91,11 +104,11 @@ class RegistrationRepository{
         $stmt   = $pdo->prepare(
                                 "UPDATE registrations 
                                 SET 
-                                user_id = :user_id, 
-                                session_id = :session_id, 
-                                registration_state = :registration_state, 
-                                cancelled_at = :cancelled_at, 
-                                cancellation_reason = :cancellation_reason
+                                    user_id = :user_id, 
+                                    session_id = :session_id, 
+                                    registration_state = :registration_state, 
+                                    cancelled_at = :cancelled_at, 
+                                    cancellation_reason = :cancellation_reason
                                 WHERE id = :id"
                                 );
 
@@ -115,12 +128,12 @@ class RegistrationRepository{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "SELECT
-                                id,
-                                user_id,
-                                session_id,
-                                registration_state,
-                                cancelled_at,
-                                cancellation_reason
+                                    id,
+                                    user_id,
+                                    session_id,
+                                    registration_state,
+                                    cancelled_at,
+                                    cancellation_reason
                                 FROM registrations
                                 WHERE session_id = :session_id"
                                 );
@@ -129,14 +142,10 @@ class RegistrationRepository{
         $registrations = [];
 
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
-            $registrations[] = new Registration(
-                $this->userRepository ->getUserById((int) $data['user_id']),
-                (string) $data['registration_state'],
-                $this->courseSessionRepository->getCourseSessionById((int) $data['session_id']),
-                !empty($data['cancelled_at']) ? new DateTime($data['cancelled_at']) : new DateTime(),
-                (string) ($data['cancellation_reason'] ?? ''),
-                (int) $data['id']
-            );
+            $reg = $this->createRegistrationFromRow($data);
+            if ($reg !== null) {
+                $registrations[] = $reg;
+            }
         }
         return $registrations;
     }
@@ -147,12 +156,12 @@ class RegistrationRepository{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "SELECT
-                                id,
-                                user_id,
-                                session_id,
-                                registration_state,
-                                cancelled_at,
-                                cancellation_reason
+                                    id,
+                                    user_id,
+                                    session_id,
+                                    registration_state,
+                                    cancelled_at,
+                                    cancellation_reason
                                 FROM registrations
                                 WHERE user_id = :user_id"
                                 );
@@ -161,14 +170,10 @@ class RegistrationRepository{
         $registrations = [];
         
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
-            $registrations[] = new Registration(
-                $this->userRepository ->getUserById((int) $data['user_id']),
-                (string) $data['registration_state'],
-                $this->courseSessionRepository->getCourseSessionById((int) $data['session_id']),
-                !empty($data['cancelled_at']) ? new DateTime($data['cancelled_at']) : new DateTime(),
-                (string) ($data['cancellation_reason'] ?? ''),
-                (int) $data['id']
-            );
+            $reg = $this->createRegistrationFromRow($data);
+            if ($reg !== null) {
+                $registrations[] = $reg;
+            }
         }
         return $registrations;
     }
@@ -176,50 +181,40 @@ class RegistrationRepository{
 
 
     public function getRegistrationById(int $id): ?Registration {
-        $pdo  = $this->db->getConnection();
-        $stmt = $pdo->prepare(
-            "SELECT 
-                id, 
-                user_id, 
-                session_id, 
-                registration_state, 
-                cancelled_at, 
-                cancellation_reason 
-            FROM registrations 
-            WHERE id = :id"
-        );
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "SELECT 
+                                    id, 
+                                    user_id, 
+                                    session_id, 
+                                    registration_state, 
+                                    cancelled_at, 
+                                    cancellation_reason 
+                                FROM registrations 
+                                WHERE id = :id"
+                                );
 
         $stmt->execute([':id' => $id]);
         $data = $stmt->fetch(\PDO::FETCH_ASSOC);
 
         if ($data) {
-            return new Registration(
-                $this->userRepository ->getUserById((int) $data['user_id']),
-                (string) $data['registration_state'],
-                $this->courseSessionRepository->getCourseSessionById((int) $data['session_id']),
-                !empty($data['cancelled_at']) ? new DateTime($data['cancelled_at']) : new DateTime(),
-                (string) ($data['cancellation_reason'] ?? ''),
-                (int) $data['id']
-            );
+            return $this->createRegistrationFromRow($data);
         }
         return null;
     }
 
 
-
     public function countActiveRegistrationsBySessionId(int $sessionId): int {
-        $pdo  = $this->db->getConnection();
-        $stmt = $pdo->prepare(
-            "SELECT COUNT(*) 
-            FROM registrations 
-            WHERE session_id = :session_id 
-            AND registration_state != 'cancelled'"
-        );
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "SELECT COUNT(*) 
+                                FROM registrations 
+                                WHERE session_id = :session_id 
+                                AND registration_state != 'cancelled'"
+                                );
 
         $stmt->execute([':session_id' => $sessionId]);
         return (int) $stmt->fetchColumn();
     }
-
-
 }
 ?>

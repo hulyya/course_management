@@ -22,30 +22,23 @@ class CourseSessionRepository {
     }
 
 
-
-    /**
-     * Summary of save
-     * @param CourseSession $courseSession    
-     * saves a course session to the database
-     * 
-     */
     public function save(CourseSession $courseSession){
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "INSERT INTO course_sessions 
-                                (state,
-                                course_id, 
-                                start_time, 
-                                end_time, 
-                                location_id, 
-                                trainer_id) 
+                                    (state,
+                                    course_id, 
+                                    start_time, 
+                                    end_time, 
+                                    location_id, 
+                                    trainer_id) 
                                  VALUES 
-                                (1,
-                                :course_id, 
-                                :start_time, 
-                                :end_time, 
-                                :location_id, 
-                                :trainer_id)"
+                                    (1,
+                                    :course_id, 
+                                    :start_time, 
+                                    :end_time, 
+                                    :location_id, 
+                                    :trainer_id)"
                                 );
 
         return $stmt->execute ([
@@ -58,12 +51,6 @@ class CourseSessionRepository {
     }
 
 
-
-    /**
-     * Summary of load
-     * @return array<CourseSession> returns an array of course sessions from the database
-     * by course id!
-     */
     public function load(int $courseId):array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -78,25 +65,19 @@ class CourseSessionRepository {
 
         $course_sessions = [];
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
-        new CourseSession(
-            new \DateTime($data['start_time']),
-            new \DateTime($data['end_time']),
-            $this->userRepository->getUserById((int) $data['trainer_id']),
-            $this->locationRepository->getLocationById((int) $data['location_id']),
-            $this->courseRepository->getCourseById((int) $data['course_id']),
-            (int) $data['id']
-        );
+            $course_sessions[] = new CourseSession(
+                new \DateTime($data['start_time']),
+                new \DateTime($data['end_time']),
+                $this->userRepository->getUserById((int) $data['trainer_id']),
+                $this->locationRepository->getLocationById((int) $data['location_id']),
+                $this->courseRepository->getCourseById((int) $data['course_id']),
+                (int) $data['id']
+            );
         }
         return $course_sessions;
     }
 
 
-
-    /**
-     * Summary of delete
-     * @param int $id
-     * deletes a course session from the database by id
-     */
     public function delete(int $id):bool{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -109,22 +90,16 @@ class CourseSessionRepository {
     }
 
 
-
-    /**
-     * Summary of update()
-     * @param CourseSession $courseSession
-     * updates edits in course session in the database
-     */
     public function update(CourseSession $courseSession):bool{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "UPDATE course_sessions 
                                  SET 
-                                 start_time = :start_time, 
-                                 end_time = :end_time, 
-                                 location_id = :location_id, 
-                                 trainer_id = :trainer_id, 
-                                 course_id = :course_id
+                                    start_time = :start_time, 
+                                    end_time = :end_time, 
+                                    location_id = :location_id, 
+                                    trainer_id = :trainer_id, 
+                                    course_id = :course_id
                                  WHERE id = :id"
                                 );
 
@@ -139,12 +114,6 @@ class CourseSessionRepository {
     }
 
 
-
-    /**
-     * Summary of loadAllTrainerSessions
-     * @param int $trainer_id
-     * returns an array of course sessions from the database by trainer id
-     */
     public function loadAllTrainerSessions(int $trainer_id):array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -174,11 +143,6 @@ class CourseSessionRepository {
     }
 
 
-
-    /**
-     * Summary of getCourseSessionById
-     * 
-     */
     public function getCourseSessionByCourseId(int $id): ?CourseSession {
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -204,7 +168,6 @@ class CourseSessionRepository {
         }
         return null;
     }
-
 
 
     public function getCourseSessionById(int $id): ?CourseSession {
@@ -233,41 +196,35 @@ class CourseSessionRepository {
     }
     
 
-
-    /**
-     * Summary of getAllTrainers
-     * @return array
-     */
     public function getAllTrainers(): array {
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
-                                "SELECT u.id, u.firstname, u.lastname 
+                                "SELECT 
+                                    u.id, 
+                                    u.firstname, 
+                                    u.lastname 
                                 FROM users u
+
                                 INNER JOIN roles r ON u.role_id = r.id
+
                                 WHERE r.name = :role AND u.state = 1"
                                 );
+
         $stmt->execute([':role' => 'trainer']);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
 
-    
-    /**
-     * Summary of getAllLocations
-     * @return array
-     */
     public function getAllLocations(): array {
     $pdo = $this->db->getConnection();
     $stmt = $pdo->query("SELECT 
-                        id,
-                        name 
+                            id,
+                            name 
                         FROM locations 
                         WHERE state = 1"
                         );
 
     return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
-
-
 }
 ?>

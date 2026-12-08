@@ -10,23 +10,17 @@ class CourseRepository {
     }
 
 
-    
-    /**
-     * Summary of save
-     * @param Course $course
-     * saves a course to the database
-     */
     public function save(Course $course){
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "INSERT INTO courses 
-                                (state,
-                                title, 
-                                description) 
+                                    (state,
+                                    title, 
+                                    description) 
                                 VALUES 
-                                (1,
-                                :title, 
-                                :description)"
+                                    (1,
+                                    :title, 
+                                    :description)"
                                 );
 
 
@@ -37,11 +31,6 @@ class CourseRepository {
     }
 
 
-
-    /**
-     * Summary of getLastCourseId
-     * @return int
-     */
     public function getLastCourseId(): int {
     $pdo  = $this->db->getConnection();
     $stmt = $pdo->query(
@@ -52,11 +41,6 @@ class CourseRepository {
     }
 
 
-
-    /**
-     * Summary of load
-     * @return array<Course> returns an array of courses from the database
-     */
     public function load():array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->query(
@@ -76,7 +60,6 @@ class CourseRepository {
         }
         return $courses;
     }
-
 
 
     public function loadAllStates():array{
@@ -101,12 +84,6 @@ class CourseRepository {
     }
 
 
-
-    /**
-     * Summary of delete
-     * @param int $id
-     * deletes a course from the database by id
-     */
     public function delete(int $id):bool{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -119,19 +96,13 @@ class CourseRepository {
     }
 
 
-
-    /**
-     * Summary of update
-     * @param Course $course    
-     * updates a course in the database
-     */
     public function update(Course $course):bool{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "UPDATE courses 
                                 SET 
-                                title = :title, 
-                                description = :description 
+                                    title = :title, 
+                                    description = :description 
                                 WHERE id = :id"
                                 );
 
@@ -143,12 +114,6 @@ class CourseRepository {
     }
 
 
-
-    /**
-     * Summary of getCourseById
-     * @param int $id
-     * returns a course from the database by id
-     */
     public function getCourseById(int $id):?Course{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
