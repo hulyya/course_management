@@ -53,7 +53,7 @@ class CompanyController{
             $contact_email  =   trim($request->request->get('contact_email'));
             $state          = $request->request->has('status');
 
-            $company = new Company($state, $name, $contact_person, $contact_email);
+            $company = new Company($state, $name, $contact_person, $contact_email, (int) $id);
             $this->companyRepository->update($company);
             return new RedirectResponse('/course_management/public/index.php/admin/company/edit/'.$id);
     }

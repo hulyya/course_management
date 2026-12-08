@@ -99,12 +99,13 @@ class CourseController {
     
     public function trainerCourseSite(Request $request): Response {
         $trainerId = (int) $request->getSession()->get('user_id');
-        $sessions = $this->courseSessionRepository->loadAllTrainerSessions($trainerId);
+        $sessions = $this->listAllTrainerSessions($trainerId);
 
         $view = new TrainerCourse();
         $view->setData($sessions);
         return new Response($view->render());
     }
+    
     public function trainerCourseDetailSite(Request $request, $id):Response{
         $session = $this->showSession((int)$id);
         $course  = $session ? $session->getCourse() : null;
@@ -126,24 +127,27 @@ class CourseController {
         $description = trim($request->request->get('description', ''));
 
         $course = new Course($title, $description, true, []);
-        $data = $this->courseRepository;
-        $data->save($course);
-        $courseObj = $data->getCourseById($data->getLastCourseId());
-        $session = new CourseSession(
-            new \DateTime(trim($request->request->get('start_time'))),
-            new \DateTime(trim($request->request->get('end_time'))),
-            $this->userRepository->getUserById($request->request->getInt('trainer_id')),
-            $this->locationRepository->getLocationById($request->request->getInt('location_id')),
-            $courseObj
-        );
-        $this->courseSessionRepository->save($session);
+        $this->courseRepository->save($course);
+        $courseObj = $this->courseRepository->getCourseById($this->courseRepository->getLastCourseId());
+
+        foreach ($request->request->all('new_sessions') as $data) {
+            $session = new CourseSession(
+                new \DateTime(trim($data['start_time'])),
+                new \DateTime(trim($data['end_time'])),
+                $this->userRepository->getUserById((int) $data['trainer_id']),
+                $this->locationRepository->getLocationById((int) $data['location_id']),
+                $courseObj
+            );
+            $this->courseSessionRepository->save($session);
+        }
         return new RedirectResponse('/course_management/public/index.php/admin/course');
     }
+
 
     public function editCourse(Request $request, $id){
         $title       = trim($request->request->get('title'));
         $description = trim($request->request->get('description'));
-        $course = new Course($title, $description, true, []);
+        $course = new Course($title, $description, true, [],(int) $id);
         $this->courseRepository->update($course);
         $courseObj = $this->courseRepository->getCourseById($id);
         $sessionRepo  = $this->courseSessionRepository;

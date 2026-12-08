@@ -56,9 +56,10 @@ class UserController{
         $firstname = trim((string) $request->request->get('firstname'));
         $lastname  = trim((string) $request->request->get('lastname'));
         $email     = trim((string) $request->request->get('email'));
-        $roleId    = $request->request->get('role_id');
+        $roleId    = $request->request->get('role');
         $companyId = $request->request->get('company_id');
         $status    = $request->request->has('status');
+
 
         if ($firstname !== '' && $lastname !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && $roleId && $companyId) {          
             $passwordHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
@@ -75,7 +76,7 @@ class UserController{
         $firstname = trim((string) $request->request->get('firstname'));        
         $lastname  = trim((string) $request->request->get('lastname'));
         $email     = trim((string) $request->request->get('email'));
-        $roleId    = (string) $request->request->get('role_id');
+        $roleId    = (string) $request->request->get('role');
         $companyId = (int) $request->request->get('company_id');
         $status    = $request->request->has('status');
 
@@ -83,7 +84,7 @@ class UserController{
             $existingUser = $this->userRepository->getUserById($id);
             $companyObj   = $this->companyRepository->getCompanyById($companyId);
 
-            $user = new User($status, $firstname, $lastname, $email, $existingUser->getPassword(), $roleId, $companyObj);
+            $user = new User($status, $firstname, $lastname, $email, $existingUser->getPassword(), $roleId, $companyObj, (int) $id);
             $this->userRepository->update($user);
             return new RedirectResponse('/course_management/public/index.php/admin/user/edit/' . $id);
         }

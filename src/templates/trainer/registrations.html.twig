@@ -35,7 +35,7 @@
                             <td>{{ registration.id }}</td>
                             <td>
                                 {% if registration.user is defined and registration.user %}
-                                    {{ registration.user.firstname }} {{ registration.user.lastname }} (ID: {{ registration.user.id }})
+                                    {{ registration.user.firstname }} {{ registration.user.lastname }}
                                 {% else %}
                                     {{ registration.userId }}
                                 {% endif %}

@@ -28,32 +28,6 @@
 
             <h3>Sessions hinzufügen:</h3>
 
-            <div>
-                <label>Startzeit:</label>
-                <input type="datetime-local" name="start_time" required>
-
-                <label>Endzeit:</label>
-                <input type="datetime-local" name="end_time" required>
-
-                <label>Trainer:</label>
-                <select name="trainer_id" required>
-                    {% for trainer in data.trainers %}
-                        <option value="{{ trainer.id }}">
-                            {{ trainer.firstname }} {{ trainer.lastname }}
-                        </option>
-                    {% endfor %}
-                </select>
-
-                <label>Ort:</label>
-                <select name="location_id" required>
-                    {% for location in data.locations %}
-                        <option value="{{ location.id }}">
-                            {{ location.name }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-
             <div data-repeat-container="new_sessions"></div>
 
             <p>

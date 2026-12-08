@@ -29,12 +29,8 @@ class UserRepository{
                                     :lastname, 
                                     :email, 
                                     :password_hash,
-                                (SELECT 
-                                    id 
-                                FROM roles 
-                                WHERE 
-                                    name = :role), 
-                                :company_id)"
+                                    (SELECT id FROM roles WHERE name = :role), 
+                                    :company_id)"
                                 );
 
         return $stmt->execute ([
@@ -42,7 +38,7 @@ class UserRepository{
             ':lastname'         => $user->getLastname(),
             ':email'            => $user->getEmail(),
             ':password_hash'    => $user->getPassword(),
-            ':role_id'          => (int)$user->getRole(),
+            ':role'          => $user->getRole(),
             ':company_id'       => $user->getCompany()->getId()
         ]);
     }

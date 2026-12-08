@@ -57,7 +57,7 @@ class LocationController{
             $capacity   =   trim($request->request->get('capacity'));
             $state          = $request->request->has('status');
 
-            $location = new Location($state, $name, $street, $city, $room, $capacity);
+            $location = new Location($state, $name, $street, $city, $room, $capacity, (int) $id);
             $this->locationRepository->update($location);
             return new RedirectResponse('/course_management/public/index.php/admin/location/edit/' . $id);
     }

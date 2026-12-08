@@ -27,10 +27,10 @@
             <hr>
 
             <div>
-                <label for="role_id">Rolle:</label>
-                <select id="role_id" name="role_id" required>
+                <label for="role">Rolle:</label>
+                <select id="role" name="role" required>
                     {% for role in data.role %}
-                        <option value="{{ role.id }}" {% if role.id == data.user.role or role.name == data.user.role %}selected{% endif %}>
+                        <option value="{{ role.name }}" {% if role.name == data.user.role %}selected{% endif %}>
                             {{ role.name }}
                         </option>
                     {% endfor %}
