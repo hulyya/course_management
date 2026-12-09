@@ -1,26 +1,32 @@
 <?php
 namespace src\app\view;
 
-/**
- * Class Page
- * @package src\app\view
- * 
- * Diese abstrakte Klasse dient als Basis für alle Seiten der Anwendung. Sie enthält eine Instanz der Template-Klasse,
- * die für das Rendern von Twig-Templates verantwortlich ist, sowie ein Array von Daten, die an das Template übergeben werden sollen.
- */
-abstract class Page{
+abstract class Page
+{
     protected Template $template;
     protected array $data = [];
-    public function __construct(){
-        $this->template = Template::getInstance();
+
+    public function __construct()
+    {
+        $this->template = new class(Template::getInstance(), new DataProvider()) extends Template {
+            
+            public function __construct(
+                private Template $inner,
+                private DataProvider $provider
+            ) {}
+
+            public function render(string $template, array $context = []): string{
+                return $this->inner->render(
+                    $template,
+                    array_merge($this->provider->getGlobalData(), $context)
+                );
+            }
+        };
     }
-    /**
-     * Setzt die Daten, die an das Template übergeben werden sollen.
-     * @param array $data Ein assoziatives Array von Variablen, die an das Template übergeben werden sollen.
-     */
-    public function setData(array $data):void {
+
+    public function setData(array $data): void{
         $this->data = $data;
     }
-    abstract public function render():string;
+
+    abstract public function render(): string;
 }
-?>

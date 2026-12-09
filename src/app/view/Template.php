@@ -1,11 +1,12 @@
 <?php
 namespace src\app\view;
 
-use Symfony\Component\HttpFoundation\Session\Session;
+
 use src\app\core\FlashMessage;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFunction;
+
 
 /**
  * Class Template
@@ -17,29 +18,12 @@ use Twig\TwigFunction;
 class Template{
     
     private static ?Template $instance = null;
-    private static ?Session $session = null;
     protected Environment $twig;
     private const TEMPLATE_PATH = __DIR__ . '/../../templates';
 
-    /**
-     * Setzt die Session-Instanz für die Template-Klasse.
-     *
-     * @param Session $session Die Session-Instanz, die gesetzt werden soll.
-     */
-    public static function setSession(Session $session): void {
-        self::$session = $session;
-    }
-
-    /**
-     * Konstruktor der Template-Klasse.
-     * Initialisiert die Twig-Umgebung und fügt die Benutzerrolle als globale Variable hinzu.
-     */
-    function __construct(){
+    public function __construct(){
         $loader = new FilesystemLoader(self::TEMPLATE_PATH);
         $this->twig = new Environment($loader);
-
-        $role = self::$session?->get('role');
-        $this->twig->addGlobal('user_role', $role);
     }
 
     /**
