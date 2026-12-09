@@ -11,6 +11,7 @@ use src\app\repository\CourseSessionRepository;
 use src\app\view\trainer\RegistrationList;
 use src\app\view\employee\EmployeeRegistration;
 use src\app\view\employee\EmployeeRegistrationCancel;
+use src\app\view\admin\AdminRegistration;
 
 use DateTime;
 use src\app\repository\UserRepository;
@@ -25,6 +26,19 @@ class RegistrationController{
         $this->registrationRepository = new RegistrationRepository();
         $this->courseSessionRepository = new CourseSessionRepository();
         $this->userRepository = new UserRepository();
+    }
+
+
+    /**
+     * ADMIN
+     */
+    public function adminRegistrationSite():Response{
+        $registrations = $this->listAllRegistrations();
+        $view = new AdminRegistration();
+        $view->setData([
+            'registrations' => $registrations
+        ]);
+        return new Response($view->render());
     }
 
     /**
@@ -83,7 +97,7 @@ class RegistrationController{
     /**
      * TRAINER
      */
-    public function listAllRegistrations(Request $request, int $id): Response {
+    public function listAllTrainerRegistrations(Request $request, int $id): Response {
         $registrations = $this->registrationRepository->loadBySessionId($id);
         $session       = $this->courseSessionRepository->getCourseSessionById($id);
 
@@ -93,6 +107,10 @@ class RegistrationController{
             'session'       => $session
         ]);
         return new Response($view->render());
+    }
+
+    public function listAllRegistrations(){
+        return $this->registrationRepository->load();
     }
 }
 ?>

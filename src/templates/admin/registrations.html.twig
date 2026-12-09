@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Registrierungsverwaltung{% endblock %}
+
+{% block body %}
+    <div>
+        <h2>Alle Registrierungen:</h2>
+        <p>
+            <a href="registration/create">
+                <button type="button">Registrierung hinzufügen</button>
+            </a>
+        </p>
+    </div>
+
+    <div>
+        {% if data.registrations is not empty %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Teilnehmer</th>
+                        <th>Kurs</th>
+                        <th>Startzeit</th>
+                        <th>Endzeit</th>
+                        <th>Raum</th>
+                        <th>Adresse</th>
+                        <th>Status</th>
+                        <th>Storniert am</th>
+                        <th>Stornierungsgrund</th>
+                        <th>Aktionen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in data.registrations %}
+                        <tr>
+                            <td>{{ reg.user is defined and reg.user ? reg.user.firstname ~ ' ' ~ reg.user.lastname : reg.userId }}</td>
+                            <td>{{ reg.session.course.title }}</td>
+                            <td>{{ reg.session.startTime|date('d.m.Y H:i') }}</td>
+                            <td>{{ reg.session.endTime|date('d.m.Y H:i') }}</td>
+                            <td>{{ reg.session.location.room }}</td>
+                            <td>{{ reg.session.location.street }}, {{ reg.session.location.city }}</td>
+                            <td>{{ reg.registrationState in ['cancelled', 'storniert'] ? 'Storniert' : 'Aktiv' }}</td>
+                            <td>{{ reg.registrationState in ['cancelled', 'storniert'] and reg.cancelledAt ? reg.cancelledAt|date('d.m.Y H:i') : '-' }}</td>
+                            <td>{{ reg.cancellationReason ?? '-' }}</td>
+                            <td>
+                                <a href="registration/edit/{{ reg.id }}">
+                                    <button type="button">Bearbeiten</button>
+                                </a>
+                                {% if reg.registrationState not in ['cancelled', 'storniert'] %}
+                                    <a href="registration/cancel/{{ reg.id }}">
+                                        <button type="button">Stornieren</button>
+                                    </a>
+                                {% else %}
+                                    <a href="registration/reactivate/{{ reg.id }}">
+                                        <button type="button">Reaktivieren</button>
+                                    </a>
+                                {% endif %}
+                                <form action="registration/delete" method="post" onsubmit="return confirm('Registrierung wirklich löschen?')">
+                                    <input type="hidden" name="delete_id" value="{{ reg.id }}">
+                                    <button type="submit">Löschen</button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        {% if not loop.last %}
+                            <tr>
+                                <td colspan="10"><hr></td>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Keine Registrierungen vorhanden.</p>
+        {% endif %}
+    </div>
+{% endblock %}

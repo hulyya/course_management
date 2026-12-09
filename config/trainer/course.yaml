@@ -10,5 +10,5 @@ trainer_course_details:
 
 trainer_session_registrations:
     path: /session/{id}/registrations
-    controller: src\app\controller\RegistrationController::listAllRegistrations
+    controller: src\app\controller\RegistrationController::listAllTrainerRegistrations
     methods: [GET]

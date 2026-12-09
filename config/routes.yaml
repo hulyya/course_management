@@ -25,6 +25,11 @@ admin_user:
     prefix: /admin
     defaults:
         _roles: [admin]
+admin_registration:
+    resource: admin/registration.yaml
+    prefix: /admin
+    defaults:
+        _roles: [admin]
 
 
 

@@ -41,6 +41,11 @@
                                 </form>
                             </td>
                         </tr>
+                        {% if not loop.last %}
+                            <tr>
+                                <td colspan="7"><hr></td>
+                            </tr>
+                        {% endif %}
                     {% endfor %}
                 </tbody>
             </table>

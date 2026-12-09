@@ -1,0 +1,4 @@
+admin_registration:
+    path: /registration
+    controller: src\app\controller\RegistrationController::adminRegistrationSite
+    methods: [GET, POST]
