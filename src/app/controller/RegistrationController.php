@@ -59,8 +59,36 @@ class RegistrationController{
         ]);
         return new Response($view->render());
     }
+    public function createSessionRegistration(Request $request, $id):Response{
+        $userId = $request->getSession()->get('user_id');
+        $user = $this->userRepository->getUserById($userId);
+        $sessionId = $this->courseSessionRepository->getCourseSessionById($id);
 
+        $registration = new Registration($user,'registered', $sessionId);
+        $this->registrationRepository->save($registration);
 
+        $courseId = $sessionId->getCourse()->getId();
+        return new RedirectResponse('/course_management/public/index.php/employee/course/details/' . $courseId);
+    }
+    
+    /**
+     * TRAINER
+     */
+    public function listAllTrainerRegistrations(Request $request, int $id): Response {
+        $registrations = $this->registrationRepository->loadBySessionId($id);
+        $session       = $this->courseSessionRepository->getCourseSessionById($id);
+
+        $view = new RegistrationList();
+        $view->setData([
+            'registrations' => $registrations,
+            'session'       => $session
+        ]);
+        return new Response($view->render());
+    }
+
+    /**
+     * BAUSTEINE
+     */
     public function cancelRegistrationSite(Request $request, $id): Response{
         $registration = $this->registrationRepository->getRegistrationById($id);
         $view = new EmployeeRegistrationCancel();
@@ -81,35 +109,8 @@ class RegistrationController{
     }
 
 
-    public function createSessionRegistration(Request $request, $id):Response{
-        $userId = $request->getSession()->get('user_id');
-        $user = $this->userRepository->getUserById($userId);
-        $sessionId = $this->courseSessionRepository->getCourseSessionById($id);
 
-        $registration = new Registration($user,'registered', $sessionId);
-        $this->registrationRepository->save($registration);
-
-        $courseId = $sessionId->getCourse()->getId();
-        return new RedirectResponse('/course_management/public/index.php/employee/course/details/' . $courseId);
-    }
-    
-
-    /**
-     * TRAINER
-     */
-    public function listAllTrainerRegistrations(Request $request, int $id): Response {
-        $registrations = $this->registrationRepository->loadBySessionId($id);
-        $session       = $this->courseSessionRepository->getCourseSessionById($id);
-
-        $view = new RegistrationList();
-        $view->setData([
-            'registrations' => $registrations,
-            'session'       => $session
-        ]);
-        return new Response($view->render());
-    }
-
-    public function listAllRegistrations(){
+    private function listAllRegistrations(){
         return $this->registrationRepository->load();
     }
 }

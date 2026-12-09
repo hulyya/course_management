@@ -5,11 +5,13 @@
 {% block body %}
     <div>
         <h2>Alle Registrierungen:</h2>
+        {# 
         <p>
             <a href="registration/create">
                 <button type="button">Registrierung hinzufügen</button>
             </a>
         </p>
+         #}
     </div>
 
     <div>
@@ -42,9 +44,7 @@
                             <td>{{ reg.registrationState in ['cancelled', 'storniert'] and reg.cancelledAt ? reg.cancelledAt|date('d.m.Y H:i') : '-' }}</td>
                             <td>{{ reg.cancellationReason ?? '-' }}</td>
                             <td>
-                                <a href="registration/edit/{{ reg.id }}">
-                                    <button type="button">Bearbeiten</button>
-                                </a>
+
                                 {% if reg.registrationState not in ['cancelled', 'storniert'] %}
                                     <a href="registration/cancel/{{ reg.id }}">
                                         <button type="button">Stornieren</button>

@@ -86,6 +86,7 @@ class LocationRepository {
         $stmt   = $pdo->prepare(
                                 "UPDATE locations 
                                 SET 
+                                    state = :state,
                                     name = :name, 
                                     street = :street, 
                                     city = :city, 
@@ -96,6 +97,7 @@ class LocationRepository {
 
         return $stmt->execute([
             ':id'       => $location->getId(),
+            ':state'    => $location->getState(),
             ':name'     => $location->getName(),
             ':street'   => $location->getStreet(),
             ':city'     => $location->getCity(),
@@ -135,8 +137,6 @@ class LocationRepository {
         $stmt ->execute();
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
-    
-
     public function getLocationById(int $id){
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -150,6 +150,39 @@ class LocationRepository {
                                     capacity
                                 FROM locations
                                 WHERE id = :id"
+                                );
+
+        $stmt -> execute([
+            ':id'=>$id
+        ]);
+        $data = $stmt ->fetch(\PDO::FETCH_ASSOC);
+        if($data){
+            return new Location(
+                $data['state'],
+                $data['name'],
+                $data['street'],
+                $data['city'],
+                $data['room'],
+                $data['capacity'],
+                $data['id']
+            );
+        }
+        return null;
+    }
+
+    public function getLocationByIdActivState(int $id){
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "SELECT 
+                                    id, 
+                                    state, 
+                                    name, 
+                                    street, 
+                                    city, 
+                                    room, 
+                                    capacity
+                                FROM locations
+                                WHERE id = :id AND state = 1"
                                 );
 
         $stmt -> execute([

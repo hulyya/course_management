@@ -169,7 +169,7 @@ class CourseController {
                 new \DateTime(trim($data['start_time'])),
                 new \DateTime(trim($data['end_time'])),
                 $this->userRepository->getUserById((int) $data['trainer_id']),
-                $this->locationRepository->getLocationById((int) $data['location_id']),
+                $this->locationRepository->getLocationByIdActivState((int) $data['location_id']),
                 $courseObj
             );
             $this->courseSessionRepository->save($session);
@@ -194,7 +194,7 @@ class CourseController {
                 new \DateTime($data['start_time']),
                 new \DateTime($data['end_time']),
                 $userRepo->getUserById((int) $data['trainer_id']),
-                $locationRepo->getLocationById((int) $data['location_id']),
+                $locationRepo->getLocationByIdActivState((int) $data['location_id']),
                 $courseObj,
                 (int) $sessionId
             );
@@ -206,7 +206,7 @@ class CourseController {
                 new \DateTime($data['start_time']),
                 new \DateTime($data['end_time']),
                 $userRepo->getUserById((int) $data['trainer_id']),
-                $locationRepo->getLocationById((int) $data['location_id']),
+                $locationRepo->getLocationByIdActivState((int) $data['location_id']),
                 $courseObj
             );
             $sessionRepo->save($newSession);
