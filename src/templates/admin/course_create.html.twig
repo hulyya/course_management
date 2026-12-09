@@ -58,7 +58,13 @@
                         <option value="{{ location.id }}">{{ location.name }}</option>
                     {% endfor %}
                 </select>
-
+                <label>
+                    Aktiv:
+                    <input type="checkbox" 
+                        name="sessions[{{ session.id }}][state]" 
+                        value="1" 
+                        {{ session.state ? 'checked' : '' }}>
+                </label>
                 <button type="button" onclick="this.parentElement.remove()">Entfernen</button>
             </div>
         </template>

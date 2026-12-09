@@ -62,7 +62,7 @@ class CourseRepository {
     }
 
 
-    public function loadAllStates():array{
+    public function loadOnlyActiveCourses():array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->query(
                             "SELECT * 

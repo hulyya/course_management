@@ -78,9 +78,7 @@ class RegistrationController{
         $courseId = $sessionId->getCourse()->getId();
         return new RedirectResponse('/course_management/public/index.php/employee/course/details/' . $courseId);
     }
-
-    public function cancelSessionRegistration(){
-    }
+    
 
     /**
      * TRAINER

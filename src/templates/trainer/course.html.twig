@@ -8,12 +8,12 @@
     </div>
 
     <div>
-        {% if data is empty %}
+        {% if data.session is empty %}
             <p>Dir sind aktuell keine Kurse oder Sessions zugewiesen.</p>
         {% else %}
             {% set shownCourses = [] %}
 
-            {% for item in data %}
+            {% for item in data.session %}
                 {% set course = item.course %}
 
                 {% if course.id not in shownCourses %}
@@ -35,13 +35,16 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for session in data|filter(s => s.course.id == course.id) %}
+                                {% for session in data.session|filter(s => s.course.id == course.id) %}
+                                    {% set belegt = data.registrationCounts[session.id] ?? 0 %}
+                                    {% set kapazitaet = session.location.capacity %}
+                                    
                                     <tr>
                                         <td>{{ session.startTime|date('d.m.Y H:i') }}</td>
                                         <td>{{ session.endTime|date('d.m.Y H:i') }}</td>
                                         <td>{{ session.location.room }}</td>
                                         <td>{{ session.location.street }}, {{ session.location.city }}</td>
-                                        <td>{{ session.location.capacity }}</td>
+                                        <td>{{ belegt }} / {{ kapazitaet }}</td>
                                         <td>
                                             <a href="/course_management/public/index.php/trainer/course/details/{{ session.id }}">
                                                 <button type="button">Detailansicht</button>

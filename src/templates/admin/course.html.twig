@@ -13,9 +13,9 @@
     </div>
 
     <div>
-        {% for course in data %}
+        {% for course in data.courses %}
             <div style="{{ not course.state ? 'opacity: 0.5;' : '' }}">
-                <h3>{{ course.title }}</h3>
+                <h3>{{ course.title }} ({{ course.state == 1 ? 'Aktiv' : 'Deaktiviert' }})</h3>
                 <p>{{ course.description }}</p>
                 
                 <div>
@@ -39,17 +39,22 @@
                                 <th>Raum</th>
                                 <th>Adresse</th>
                                 <th>Kapazität</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for session in course.courseSessions %}
+                                {% set belegt = data.registrationCounts[session.id] ?? 0 %}
+                                {% set kapazitaet = session.location.capacity %}
+
                                 <tr>
                                     <td>{{ session.startTime|date('d.m.Y H:i') }}</td>
                                     <td>{{ session.endTime|date('d.m.Y H:i') }}</td>
                                     <td>{{ session.trainer.firstname }} {{ session.trainer.lastname }}</td>
                                     <td>{{ session.location.room }}</td>
                                     <td>{{ session.location.street }}, {{ session.location.city }}</td>
-                                    <td>{{ session.location.capacity }}</td>
+                                    <td>{{ belegt }} / {{ kapazitaet }}</td>
+                                    <td>{{ session.state == 1 ? 'Aktiv' : 'Deaktiviert' }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>

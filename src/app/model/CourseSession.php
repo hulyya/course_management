@@ -5,14 +5,16 @@ use DateTime;
 
 class CourseSession {
     private ?int $id;
+    private bool $state;
     private DateTime $start_time;
     private DateTime $end_time;
     private User $trainer;
     private Location $location;
     private Course $course;
 
-    function __construct(DateTime $start_time, DateTime $end_time, User $trainer, Location $location, Course $course, ?int $id = null) {
+    function __construct(bool $state, DateTime $start_time, DateTime $end_time, User $trainer, Location $location, Course $course, ?int $id = null) {
         $this->id = $id;
+        $this->state = $state;
         $this->start_time = $start_time;
         $this->end_time = $end_time;
         $this->trainer = $trainer;
@@ -23,6 +25,7 @@ class CourseSession {
     public function toArray(): array {
         return [
             'id' => $this->id,
+            'state' => $this->state,
             'start_time' => $this->start_time->format('Y-m-d H:i:s'),
             'end_time' => $this->end_time->format('Y-m-d H:i:s'),
             'trainer' => $this->trainer->toArray(),
@@ -33,6 +36,9 @@ class CourseSession {
 
     public function getId(): ?int {
         return $this->id;
+    }
+    public function getState(): bool {
+        return $this->state;
     }
     public function getStartTime(): DateTime {
         return $this->start_time;
@@ -50,6 +56,9 @@ class CourseSession {
         return $this->course;
     }
 
+    public function setState(bool $state): void {
+        $this->state = $state;
+    }
     public function setStartTime(DateTime $start_time): void {
         $this->start_time = $start_time;
     }

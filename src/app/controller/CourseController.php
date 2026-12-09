@@ -36,10 +36,24 @@ class CourseController {
         $this->locationRepository = new LocationRepository();
     }
 
+    /**
+     * ADMIN 
+     */
     public function adminListCourseSite():Response{
         $courses = $this->listAllCourses();
+        $registrationCounts = [];
+        foreach ($courses as $course) {
+            $activeSessions = $this->listAllSessions($course->getId());
+            $course->setCourseSessions($activeSessions);
+            foreach ($activeSessions as $session) {
+                $registrationCounts[$session->getId()] = $this->registrationRepository->countActiveRegistrationsBySessionId($session->getId());
+            }
+        }
         $view = new AdminCourse();
-        $view->setData($courses);
+        $view->setData([
+            'courses'            => $courses,
+            'registrationCounts' => $registrationCounts
+        ]);
         return new Response($view->render());
     }
     public function adminCreateCourseSite ():Response{
@@ -66,11 +80,17 @@ class CourseController {
     return new Response($view->render());
     }
 
+    /**
+     * EMPLOYEE
+     */
     public function employeeCourseSite(Request $request): Response {
-        $courses            = $this->listAllCourses();
+        $courses = $this->listAllActiveCourses();
         $registrationCounts = [];
+
         foreach ($courses as $course) {
-            foreach ($course->getCourseSessions() as $session) {
+            $activeSessions = $this->listAllActivSessions($course->getId());
+            $course->setCourseSessions($activeSessions);
+            foreach ($activeSessions as $session) {
                 $registrationCounts[$session->getId()] = $this->registrationRepository->countActiveRegistrationsBySessionId($session->getId());
             }
         }
@@ -83,7 +103,7 @@ class CourseController {
     }
     public function employeeCourseDetailSite(Request $request, $id): Response {
         $course  = $this->showCourse($id);
-        $session = $this->listAllSessions($id);
+        $session = $this->listAllActivSessions($id);
         $registrationCounts = [];
         foreach ($session as $data) {
             $registrationCounts[$data->getId()] = $this->registrationRepository->countActiveRegistrationsBySessionId($data->getId());
@@ -97,25 +117,38 @@ class CourseController {
         return new Response($view->render());
     }
     
+    /**
+     * TRAINER
+     */
     public function trainerCourseSite(Request $request): Response {
         $trainerId = (int) $request->getSession()->get('user_id');
         $sessions = $this->listAllTrainerSessions($trainerId);
-
+        $registrationCounts = [];
+        foreach ($sessions as $data) {
+            $registrationCounts[$data->getId()] = $this->registrationRepository->countActiveRegistrationsBySessionId($data->getId());
+        }
         $view = new TrainerCourse();
-        $view->setData($sessions);
+        $view->setData([
+            'session'   => $sessions,
+            'registrationCounts' => $registrationCounts
+        ]);
         return new Response($view->render());
     }
     
     public function trainerCourseDetailSite(Request $request, $id):Response{
         $session = $this->showSession((int)$id);
         $course  = $session ? $session->getCourse() : null;
-
+        $registrationCounts = [];
+        if ($session) {
+            $registrationCounts[$session->getId()] = $this->registrationRepository->countActiveRegistrationsBySessionId($session->getId());
+        }
         $view = new TrainerCourseDetails();
         $view->setData([
             'course' => $course,
             'session' => $session,
             "trainers"  => $this->courseSessionRepository->getAllTrainers(),
-            "locations" => $this->courseSessionRepository->getAllLocations()
+            "locations" => $this->courseSessionRepository->getAllLocations(),
+            'registrationCounts' => $registrationCounts
         ]);
         return new Response($view->render());
     }
@@ -132,6 +165,7 @@ class CourseController {
 
         foreach ($request->request->all('new_sessions') as $data) {
             $session = new CourseSession(
+                (bool) $data['state'],
                 new \DateTime(trim($data['start_time'])),
                 new \DateTime(trim($data['end_time'])),
                 $this->userRepository->getUserById((int) $data['trainer_id']),
@@ -156,16 +190,19 @@ class CourseController {
 
         foreach ($request->request->all('sessions') as $sessionId => $data) {
             $session = new CourseSession(
+                (bool) ($data['state'] ?? false),
                 new \DateTime($data['start_time']),
                 new \DateTime($data['end_time']),
                 $userRepo->getUserById((int) $data['trainer_id']),
                 $locationRepo->getLocationById((int) $data['location_id']),
-                $courseObj
+                $courseObj,
+                (int) $sessionId
             );
             $this->courseSessionRepository->update($session);
         }
         foreach ($request->request->all('new_sessions') as $data) {
             $newSession = new CourseSession(
+                (bool) ($data['state'] ?? false),
                 new \DateTime($data['start_time']),
                 new \DateTime($data['end_time']),
                 $userRepo->getUserById((int) $data['trainer_id']),
@@ -182,6 +219,15 @@ class CourseController {
         return new RedirectResponse('/course_management/public/index.php/admin/course');
     }
 
+    private function listAllActiveCourses(){
+        $courseList = $this->courseRepository->loadOnlyActiveCourses();
+        foreach ($courseList as $course ){
+            $sessionList = $this->listAllSessions($course->getId());
+            $course->setCourseSessions($sessionList);
+        }
+        return $courseList;
+    }
+
     private function listAllCourses(){
         $courseList = $this->courseRepository->load();
         foreach ($courseList as $course ){
@@ -196,6 +242,7 @@ class CourseController {
     }
 
     public function createSession(Request $request): Response {
+        $state       = (bool) $request->request->get('state', false);
         $startObj    = new \DateTime(trim($request->request->get('start_time')));
         $endObj      = new \DateTime(trim($request->request->get('end_time')));
         $trainerObj  = $this->userRepository->getUserById($request->request->getInt('trainer_id'));
@@ -203,7 +250,7 @@ class CourseController {
         $courseId    = $request->request->getInt('courseId');
         $courseObj   = $this->courseRepository->getCourseById($courseId);
 
-        $session = new CourseSession($startObj, $endObj, $trainerObj, $locationObj, $courseObj);
+        $session = new CourseSession($state, $startObj, $endObj, $trainerObj, $locationObj, $courseObj);
         $this->courseSessionRepository->save($session);
         return new RedirectResponse('/course_management/public/index.php/admin/course/edit/' . $courseId);
     }
@@ -228,6 +275,7 @@ class CourseController {
             $formData['courseId']   = $request->request->getInt('courseId');
 
             $session = new CourseSession(
+                (bool) ($data['state'] ?? false),
                 new \DateTime($formData['start_time']),
                 new \DateTime($formData['end_time']),
                 $this->userRepository->getUserById($formData['trainer']),
@@ -245,7 +293,8 @@ class CourseController {
     private function listAllSessions(int $courseId): array{
         return $this->courseSessionRepository->load($courseId);
     }
-    public function listAllOldSessions(){
+    private function listAllActivSessions(int $courseId): array{
+        return $this->courseSessionRepository->loadOnlyActivSessions($courseId);
     }
     private function listAllTrainerSessions(int $trainerId){
         return $this->courseSessionRepository->loadAllTrainerSessions($trainerId);

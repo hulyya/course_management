@@ -27,12 +27,15 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {% set belegt = data.registrationCounts[data.session.id] ?? 0 %}
+                    {% set kapazitaet = data.session.location.capacity %}
+
                     <tr>
                         <td>{{ data.session.startTime|date('d.m.Y H:i') }}</td>
                         <td>{{ data.session.endTime|date('d.m.Y H:i') }}</td>
                         <td>{{ data.session.location.room }}</td>
                         <td>{{ data.session.location.street }}, {{ data.session.location.city }}</td>
-                        <td>{{ data.session.location.capacity }}</td>
+                        <td>{{ belegt }} / {{ kapazitaet }}</td>
                         <td>
                             <a href="/course_management/public/index.php/trainer/session/{{ data.session.id }}/registrations">
                                 <button type="button">Anmeldeliste anzeigen</button>
