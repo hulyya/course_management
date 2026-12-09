@@ -13,17 +13,23 @@ use src\app\view\employee\EmployeeRegistration;
 use src\app\view\employee\EmployeeRegistrationCancel;
 
 use DateTime;
+use src\app\repository\UserRepository;
 
 class RegistrationController{
 
     private RegistrationRepository $registrationRepository;
     private CourseSessionRepository $courseSessionRepository;
+    private UserRepository $userRepository;
 
     public function __construct(){
         $this->registrationRepository = new RegistrationRepository();
         $this->courseSessionRepository = new CourseSessionRepository();
+        $this->userRepository = new UserRepository();
     }
 
+    /**
+     * EMPLOYEE
+     */
     public function employeeRegistrationSite(Request $request): Response {
         $userId = (int) $request->getSession()->get('user_id');
         $registrations      = $this->registrationRepository->getRegistrationByUserId($userId);
@@ -40,6 +46,7 @@ class RegistrationController{
         return new Response($view->render());
     }
 
+
     public function cancelRegistrationSite(Request $request, $id): Response{
         $registration = $this->registrationRepository->getRegistrationById($id);
         $view = new EmployeeRegistrationCancel();
@@ -48,7 +55,6 @@ class RegistrationController{
         ]);
         return new Response($view->render());
     }
-
     public function cancelRegistration(Request $request, $id): Response {
 
         $registration = $this->registrationRepository->getRegistrationById((int) $id);
@@ -60,8 +66,17 @@ class RegistrationController{
         return new RedirectResponse('/course_management/public/index.php/employee/registrations');
     }
 
-    public function createSessionRegistration(){
-        $registration = $this->registrationRepository->save();
+
+    public function createSessionRegistration(Request $request, $id):Response{
+        $userId = $request->getSession()->get('user_id');
+        $user = $this->userRepository->getUserById($userId);
+        $sessionId = $this->courseSessionRepository->getCourseSessionById($id);
+
+        $registration = new Registration($user,'registered', $sessionId);
+        $this->registrationRepository->save($registration);
+
+        $courseId = $sessionId->getCourse()->getId();
+        return new RedirectResponse('/course_management/public/index.php/employee/course/details/' . $courseId);
     }
 
     public function cancelSessionRegistration(){

@@ -3,6 +3,11 @@ employee_registration:
     controller: src\app\controller\RegistrationController::employeeRegistrationSite
     methods: [GET, POST]
 
+employee_registration_enroll:
+    path: /registration/enroll/{id}
+    controller: src\app\controller\RegistrationController::createSessionRegistration
+    methods: [POST]
+
 employee_registration_cancel_form:
     path: /registrations/cancel/{id}
     controller: src\app\controller\RegistrationController::cancelRegistrationSite

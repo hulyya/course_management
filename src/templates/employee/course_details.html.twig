@@ -41,15 +41,18 @@
                         
                         <td>{{ belegt }} / {{ kapazitaet }}</td>
                         
-                        <td>
-                            {% if belegt >= kapazitaet %}
-                                <button type="button" disabled>Ausgebucht</button>
-                            {% else %}
-                                <a href="/course_management/public/index.php/employee/course/details/{{ data.course.id }}/session/{{ session.id }}/register">
-                                    <button type="button">Anmelden</button>
-                                </a>
-                            {% endif %}
-                        </td>
+                    <td>
+                        {% if belegt >= kapazitaet %}
+                            <button type="button" disabled>Ausgebucht</button>
+                        {% else %}
+                        <form action="/course_management/public/index.php/employee/registration/enroll/{{ session.id }}" 
+                            method="post" 
+                            onsubmit="return confirm('Kurs wirklich anmelden?');">
+                            <button type="submit">Anmelden</button>
+                        </form>
+                        {% endif %}
+                    </td>
+
                     </tr>
                 {% endfor %}
                 </tbody>
