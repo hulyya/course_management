@@ -70,7 +70,15 @@ class RegistrationController{
         $courseId = $sessionId->getCourse()->getId();
         return new RedirectResponse('/course_management/public/index.php/employee/course/details/' . $courseId);
     }
-    
+    public function cancelRegistrationSite(Request $request, $id): Response{
+        $registration = $this->registrationRepository->getRegistrationById($id);
+        $view = new EmployeeRegistrationCancel();
+        $view->setData([
+            'registration' => $registration
+        ]);
+        return new Response($view->render());
+    }
+
     /**
      * TRAINER
      */
@@ -85,18 +93,20 @@ class RegistrationController{
         ]);
         return new Response($view->render());
     }
+    public function saveAttendance(Request $request, $id): Response{
+        $session = $this->courseSessionRepository->getCourseSessionById($id);
+        if ($session->getEndTime()<new \DateTime()){
+            $attendens = $request->request->all('attended');
+
+           $this->registrationRepository->updateAttendance($id, $attendens);
+        }
+        return new RedirectResponse('/course_management/public/index.php/trainer/session/' . $id . '/registrations');
+    }
 
     /**
      * BAUSTEINE
      */
-    public function cancelRegistrationSite(Request $request, $id): Response{
-        $registration = $this->registrationRepository->getRegistrationById($id);
-        $view = new EmployeeRegistrationCancel();
-        $view->setData([
-            'registration' => $registration
-        ]);
-        return new Response($view->render());
-    }
+
     public function cancelRegistration(Request $request, $id): Response {
 
         $registration = $this->registrationRepository->getRegistrationById((int) $id);
@@ -107,9 +117,6 @@ class RegistrationController{
         $this->registrationRepository->update($registration); 
         return new RedirectResponse('/course_management/public/index.php/employee/registrations');
     }
-
-
-
     private function listAllRegistrations(){
         return $this->registrationRepository->load();
     }

@@ -12,3 +12,8 @@ trainer_session_registrations:
     path: /session/{id}/registrations
     controller: src\app\controller\RegistrationController::listAllTrainerRegistrations
     methods: [GET]
+
+trainer_session_registrations_attended:
+    path: /session/{id}/registrations/attended
+    controller: src\app\controller\RegistrationController::saveAttendance
+    methods: [POST]

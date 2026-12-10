@@ -20,7 +20,7 @@ class CompanyRepository {
                                     contact_email) 
 
                                 VALUES 
-                                    (1,
+                                    (:state,
                                     :name, 
                                     :contact_person,
                                     :contact_email)"    
@@ -97,6 +97,7 @@ class CompanyRepository {
         $stmt   = $pdo->prepare(
                                 "UPDATE companies 
                                  SET 
+                                    state = :state
                                     name = :name, 
                                     contact_person = :contact_person, 
                                     contact_email = :contact_email
@@ -105,25 +106,10 @@ class CompanyRepository {
 
         return $stmt->execute ([
             ':id'               => $company->getId(),
+            ':state'            => $company->getState(),
             ':name'             => $company->getName(),
             ':contact_person'   => $company->getContactPerson(),
             ':contact_email'    => $company->getContactEmail()
-        ]);
-    }
-
-
-    public function changeState(Company $company):bool{
-        $pdo    = $this->db->getConnection();
-        $stmt   = $pdo->prepare(
-                                "UPDATE companies 
-                                 SET 
-                                 state = :state
-                                 WHERE id = :id"
-                                );
-
-        return $stmt->execute ([
-            ':id'       => $company->getId(),
-            ':state'    => $company->getState()
         ]);
     }
 

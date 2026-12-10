@@ -20,7 +20,7 @@ class LocationRepository {
                                     room, 
                                     capacity) 
                                 VALUES 
-                                    (1,
+                                    (:state,
                                     :name, 
                                     :street, 
                                     :city, 
@@ -103,20 +103,6 @@ class LocationRepository {
             ':city'     => $location->getCity(),
             ':room'     => $location->getRoom(),
             ':capacity' => $location->getCapacity()
-        ]);
-    }
-
-
-    public function changeState(Location $location): bool {
-        $pdo    = $this->db->getConnection();
-        $stmt   = $pdo->prepare(
-                                "UPDATE locations 
-                                SET state = :state 
-                                WHERE id = :id"
-                                );
-        return $stmt->execute([
-            ':id'       => $location->getId(),
-            ':state'    => (int)$location->getState()
         ]);
     }
 

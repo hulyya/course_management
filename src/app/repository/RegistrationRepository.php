@@ -123,6 +123,24 @@ class RegistrationRepository{
     }
 
 
+    public function updateAttendance(int $sessionId, array $registrationIds): void{
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare("UPDATE registrations
+                                SET
+                                  registration_state = 'attended'
+                                WHERE id =:id 
+                                AND session_id = :session_id 
+                                AND registration_state = 'registered'
+                                ");
+
+    foreach ($registrationIds as $id) {
+        $stmt->execute([
+            ':id'         => (int)$id,
+            ':session_id' => $sessionId
+        ]);
+    }
+}
+
 
     public function loadBySessionId(int $sessionId): array {
         $pdo    = $this->db->getConnection();

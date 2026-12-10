@@ -18,41 +18,62 @@
             {% endif %}
         </h3>
 
+        {% set isPast = data.session.endTime|date('U') < 'now'|date('U') %}
+
         {% if data.registrations is not empty %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Anmelde-ID</th>
-                        <th>Teilnehmer</th>
-                        <th>Status</th>
-                        <th>Storniert am</th>
-                        <th>Stornierungsgrund</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for registration in data.registrations %}
+        <form method="POST" action="/course_management/public/index.php/trainer/session/{{ data.session.id }}/registrations/attended">
+                <table>
+                    <thead>
                         <tr>
-                            <td>{{ registration.id }}</td>
-                            <td>
-                                {% if registration.user is defined and registration.user %}
-                                    {{ registration.user.firstname }} {{ registration.user.lastname }}
-                                {% else %}
-                                    {{ registration.userId }}
-                                {% endif %}
-                            </td>
-                            <td>{{ registration.registrationState }}</td>
-                            <td>
-                                {% if registration.cancelledAt and (registration.registrationState == 'cancelled' or registration.registrationState == 'storniert') %}
-                                    {{ registration.cancelledAt|date('d.m.Y H:i') }}
-                                {% else %}
-                                    -
-                                {% endif %}
-                            </td>
-                            <td>{{ registration.cancellationReason ?? '-' }}</td>
+                            <th>Teilnehmer</th>
+                            <th>Status</th>
+                            <th>Storniert am</th>
+                            <th>Stornierungsgrund</th>
+                            {% if isPast %}
+                                <th>Teilnahme bestätigen</th>
+                            {% endif %}
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {% for registration in data.registrations %}
+                            <tr>
+                                <td>
+                                    {% if registration.user is defined and registration.user %}
+                                        {{ registration.user.firstname }} {{ registration.user.lastname }}
+                                    {% else %}
+                                        {{ registration.userId }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ registration.registrationState }}</td>
+                                <td>
+                                    {% if registration.cancelledAt and (registration.registrationState == 'cancelled' or registration.registrationState == 'storniert') %}
+                                        {{ registration.cancelledAt|date('d.m.Y H:i') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ registration.cancellationReason ?? '-' }}</td>
+                                
+                                {% if isPast %}
+                                    <td>
+                                        {% if registration.registrationState == 'registered' %}
+                                            <input type="checkbox" name="attended[]" value="{{ registration.id }}">
+                                        {% elseif registration.registrationState == 'attended' %}
+                                            Teilgenommen
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                {% if isPast %}
+                    <button type="submit">Anwesenheit speichern</button>
+                {% endif %}
+            </form>
         {% else %}
             <p>Für diese Session liegen noch keine Anmeldungen vor.</p>
         {% endif %}
