@@ -1,6 +1,6 @@
 <?php
 namespace src\app\model;
-
+use DateTime;
 class User {
     private ?int $id;
     private bool $state;
@@ -10,8 +10,10 @@ class User {
     private string $password_hash;
     private string $role;
     private Company $company;
+    private ?string $resetToken;
+    private ?DateTime $resetTokenExpiresAt;
 
-    function __construct(bool $state, string $firstname, string $lastname, string $email, string $password_hash, string $role, Company $company, ?int $id = null) {
+    function __construct(bool $state, string $firstname, string $lastname, string $email, string $password_hash, string $role, Company $company, ?string $resetToken = null, ?DateTime $resetTokenExpiresAt = null, ?int $id = null) {
         $this->id = $id;
         $this->state = $state;
         $this->firstname = $firstname;
@@ -20,6 +22,8 @@ class User {
         $this->password_hash = $password_hash;
         $this->role = $role;
         $this->company = $company;
+        $this->resetToken = $resetToken;
+        $this->resetTokenExpiresAt = $resetTokenExpiresAt;
     }   
 
     public function toArray(): array {
@@ -31,7 +35,9 @@ class User {
             'email' => $this->email,
             'password_hash' => $this->password_hash,
             'role' => $this->role,
-            'company' => $this->company->toArray()
+            'company' => $this->company->toArray(),
+            'resetToken' => $this->resetToken,
+            'resetTokenExpiresAt' => $this->resetTokenExpiresAt
         ];  
     }
 
@@ -59,6 +65,12 @@ class User {
     public function getCompany(): Company {
         return $this->company;
     }
+    public function getResetToken():String{
+        return $this->resetToken;
+    }
+    public function getResetTokenExpiresAt():DateTime{
+        return $this->resetTokenExpiresAt;
+    }
     
     public function setState(bool $state): void {
         $this->state = $state;
@@ -81,5 +93,11 @@ class User {
     public function setCompany(Company $company): void {
         $this->company = $company;
     }   
+    public function setResetToken(string $resetToken):void{
+        $this->resetToken = $resetToken;
+    }
+    public function setResetTokenExpiresAt(DateTime $resetTokenExpiresAt):void{
+        $this->resetTokenExpiresAt = $resetTokenExpiresAt;
+    }
 }
 ?>

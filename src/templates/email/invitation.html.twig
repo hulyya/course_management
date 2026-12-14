@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <h2>Hallo {{ data.firstname }},</h2>
+    <p>ein Administrator hat einen Account für dich erstellt.</p>
+    <p>Klicke auf den folgenden Link, um dein persönliches Passwort festzulegen (24 Stunden gültig):</p>
+    <p>
+        <a href="{{ data.activationLink }}">Passwort jetzt festlegen</a>
+    </p>
+</body>
+</html>

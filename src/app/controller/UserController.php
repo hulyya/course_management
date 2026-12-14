@@ -4,21 +4,28 @@ namespace src\app\controller;
 use src\app\view\admin\AdminUser;
 use src\app\view\admin\AdminUserCreate;
 use src\app\view\admin\AdminUserEdit;
+use src\app\view\email\Invitation;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use src\app\model\User;
 use src\app\repository\CompanyRepository;
 use src\app\repository\UserRepository;
+use src\app\service\MailerService;
+use src\app\service\UserService;
 
 class UserController{
 
     private UserRepository $userRepository;
     private CompanyRepository $companyRepository;
+    private UserService $userService;
+    private MailerService $mailerService;
 
     public function __construct(){
         $this->userRepository = new UserRepository();
         $this->companyRepository = new CompanyRepository();
+        $this->userService = new UserService();
+        $this->mailerService = new MailerService();
     }
     
 
@@ -61,15 +68,26 @@ class UserController{
         $status    = $request->request->has('status');
 
 
-        if ($firstname !== '' && $lastname !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && $roleId && $companyId) {          
-            $passwordHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
-            $companyObj   = $this->companyRepository->getCompanyById($companyId);
+        if ($firstname !== '' && $lastname !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && $roleId && $companyId) {
+            $companyObj = $this->companyRepository->getCompanyById($companyId);
+            $user       = new User($status, $firstname, $lastname, $email, '', $roleId, $companyObj);
 
-            $user = new User($status, $firstname, $lastname, $email, $passwordHash, $roleId, $companyObj);     
-            $this->userRepository->save($user); 
+            $activationLink = $this->userService->createUserWithInvitationToken($user);
+
+            $emailView = new Invitation();
+            $emailView->setData([
+                'firstname'      => $firstname,
+                'activationLink' => $activationLink,
+            ]);
+            $htmlBody = $emailView->render();
+
+            $this->mailerService->sendHtmlMail(
+                $email,
+                'Dein neuer Account – Passwort festlegen',
+                $htmlBody
+            );
             return new RedirectResponse('/course_management/public/index.php/admin/user');
         }
-        return new RedirectResponse('/course_management/public/index.php/admin/user/create');
     }
 
     public function editUser(Request $request, $id){ 

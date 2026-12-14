@@ -1,18 +1,21 @@
 <?php
 namespace src\app\repository;
+
 use src\app\core\DB;
 use src\app\model\User; 
 use src\app\repository\CompanyRepository;
+
+use DateTime;
 class UserRepository{
     private DB $db;
     private CompanyRepository $companyRepository;
+    
     function __construct() {
         $this->db = new DB();
         $this->companyRepository = new CompanyRepository();
     }
- 
 
-    public function save(User $user){
+    public function save(User $user):bool{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
                                 "INSERT INTO users 
@@ -22,15 +25,19 @@ class UserRepository{
                                     email, 
                                     password_hash, 
                                     role_id, 
-                                    company_id) 
+                                    company_id,
+                                    reset_token,
+                                    reset_token_expires_at) 
                                 VALUES 
-                                    (1, 
+                                    (:state, 
                                     :firstname, 
                                     :lastname, 
                                     :email, 
                                     :password_hash,
                                     (SELECT id FROM roles WHERE name = :role), 
-                                    :company_id)"
+                                    :company_id,
+                                    :reset_token,
+                                    :reset_token_expires_at)"
                                 );
 
         return $stmt->execute ([
@@ -39,9 +46,10 @@ class UserRepository{
             ':lastname'         => $user->getLastname(),
             ':email'            => $user->getEmail(),
             ':password_hash'    => $user->getPassword(),
-            ':role'          => $user->getRole(),
-            ':company_id'       => $user->getCompany()->getId()
-        ]);
+            ':role'             => $user->getRole(),
+            ':company_id'       => $user->getCompany()->getId(),
+            ':reset_token'      => $user->getResetToken(),
+            ':reset_token_expires_at' => $user->getResetTokenExpiresAt()?->format('Y-m-d H:i:s')        ]);
     }
 
 
@@ -59,14 +67,16 @@ class UserRepository{
         $users = [];
         while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
             $users[] = new User( 
-                $data['state'], 
+                (bool) $data['state'], 
                 $data['firstname'], 
                 $data['lastname'], 
                 $data['email'], 
                 '',
                 $data['role'] ?? 'Unbekannt',
                 $this->companyRepository->getCompanyById((int) $data['company_id']),
-                $data['id']
+                null,
+                null,
+                (int) $data['id']
             );
         }
         return $users;
@@ -91,12 +101,12 @@ class UserRepository{
         $stmt   = $pdo->prepare(
                                 "UPDATE users
                                 SET
-                                state      = :state,
-                                firstname  = :firstname,
-                                lastname   = :lastname,
-                                email      = :email,
-                                role_id    = (SELECT id FROM roles WHERE name = :role),
-                                company_id = :company_id
+                                    state      = :state,
+                                    firstname  = :firstname,
+                                    lastname   = :lastname,
+                                    email      = :email,
+                                    role_id    = (SELECT id FROM roles WHERE name = :role),
+                                    company_id = :company_id
                                 WHERE id = :id"
                                 );
 
@@ -109,8 +119,24 @@ class UserRepository{
             ':role'       => $user->getRole(),
             ':company_id' => $user->getCompany()->getId()
         ]);
+    }   
+
+    public function updatePasswordAndClearToken(int $userId, string $passwordHash): bool {
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "UPDATE users 
+                                SET password_hash = :password_hash, 
+                                    reset_token = NULL, 
+                                    reset_token_expires_at = NULL 
+                                WHERE id = :id"
+                                );
+
+        return $stmt->execute([
+            ':password_hash' => $passwordHash,
+            ':id'            => $userId
+        ]);
     }
-    
+
 
     public function getAllTrainer():array{
         $pdo    = $this->db->getConnection();
@@ -170,14 +196,16 @@ class UserRepository{
 
         if ($data) {
             return new User( 
-                $data['state'], 
+                (bool) $data['state'], 
                 $data['firstname'], 
                 $data['lastname'], 
                 $data['email'], 
                 $data['password_hash'],
                 $data['role'] ?? 'Unbekannt',
                 $this->companyRepository->getCompanyById((int) $data['company_id']),
-                $data['id']
+                null,
+                null,
+                (int) $data['id']
             );
         }
         return null;
@@ -217,7 +245,45 @@ class UserRepository{
                 '',
                 $data['role'] ?? 'Unbekannt',
                 $this->companyRepository->getCompanyById((int) $data['company_id']),
-                $data['id']
+                $data['id'],
+                null,
+                null
+            );
+        }
+        return null;
+    }
+
+    public function getUserByResetToken(string $token): ?User {
+    $pdo    = $this->db->getConnection();
+    $stmt   = $pdo->prepare(
+                            "SELECT 
+                                users.*, 
+                                roles.name AS role
+                            FROM users
+                            LEFT JOIN roles ON users.role_id = roles.id
+                            WHERE users.reset_token = :token"
+                                );
+
+    $stmt->execute([':token' => $token]);
+    $data = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+    if ($data) {
+            if (!empty($data['reset_token_expires_at'])) {
+                $resetTokenExpiresAt = new DateTime($data['reset_token_expires_at']);
+            } else {
+                $resetTokenExpiresAt = null;
+            }
+            return new User(
+                (bool) $data['state'],
+                $data['firstname'],
+                $data['lastname'],
+                $data['email'],
+                $data['password_hash'],
+                $data['role'] ?? 'Unbekannt',
+                $this->companyRepository->getCompanyById((int) $data['company_id']),
+                $data['reset_token'] ?? null,
+                $resetTokenExpiresAt,
+                (int) $data['id']
             );
         }
         return null;
