@@ -27,6 +27,7 @@ class CompanyRepository {
                                     );
 
         return $stmt->execute ([
+            ':state'            => $company->getState(),
             ':name'             => $company->getName(),
             ':contact_person'   => $company->getContactPerson(),
             ':contact_email'    => $company->getContactEmail()
@@ -97,7 +98,7 @@ class CompanyRepository {
         $stmt   = $pdo->prepare(
                                 "UPDATE companies 
                                  SET 
-                                    state = :state
+                                    state = :state,
                                     name = :name, 
                                     contact_person = :contact_person, 
                                     contact_email = :contact_email

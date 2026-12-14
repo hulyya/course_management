@@ -29,6 +29,7 @@ class LocationRepository {
                                 );
 
         return $stmt->execute([
+            ':state'    => $location->getState(),
             ':name'     => $location->getName(),
             ':street'   => $location->getStreet(),
             ':city'     => $location->getCity(),

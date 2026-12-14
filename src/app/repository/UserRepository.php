@@ -34,6 +34,7 @@ class UserRepository{
                                 );
 
         return $stmt->execute ([
+            ':state'            => $user->getState(),
             ':firstname'        => $user->getFirstname(),
             ':lastname'         => $user->getLastname(),
             ':email'            => $user->getEmail(),

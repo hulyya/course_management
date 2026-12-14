@@ -39,7 +39,7 @@ class CourseController {
     /**
      * ADMIN 
      */
-    public function adminListCourseSite():Response{
+    public function adminCourseSite():Response{
         $courses = $this->listAllCourses();
         $registrationCounts = [];
         foreach ($courses as $course) {

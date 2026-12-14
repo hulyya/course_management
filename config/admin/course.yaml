@@ -1,6 +1,6 @@
 admin_course:
     path: /course
-    controller: src\app\controller\CourseController::adminListCourseSite
+    controller: src\app\controller\CourseController::adminCourseSite
     methods: [GET, POST]
 
 admin_course_create:

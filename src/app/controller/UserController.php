@@ -96,10 +96,6 @@ class UserController{
         return new RedirectResponse('/course_management/public/index.php/admin/user');
     }
 
-    public function changeUserState(){
-
-    }
-
     private function listAllUsers(){
         return $this->userRepository->load();
     }
