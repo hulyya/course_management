@@ -63,10 +63,6 @@ class CompanyController{
         return new RedirectResponse('/course_management/public/index.php/admin/company');
     }
 
-    public function changeCompanyState(){
-
-    }
-
     private function listAllCompanies(){
         return $this->companyRepository->load();
     }

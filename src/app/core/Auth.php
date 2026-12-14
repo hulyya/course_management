@@ -21,7 +21,7 @@ class Auth {
         $view = new Login();
         $session = $request->getSession();
 
-        if ($session->has('user_id') ){
+        if ($session->has('user_id')){
             return match ($session->get('role')) {
                 'admin'    => new RedirectResponse('/course_management/public/index.php/admin/course'),
                 'trainer'  => new RedirectResponse('/course_management/public/index.php/trainer/course'),
@@ -49,7 +49,6 @@ class Auth {
                     default    => new RedirectResponse('/course_management/public/index.php/login')
                 };
             }
-            $error = 'E-Mail oder Passwort ist falsch.';
         }
         return new Response($view->render(), Response::HTTP_OK);
     }

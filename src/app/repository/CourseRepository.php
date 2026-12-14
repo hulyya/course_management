@@ -31,16 +31,6 @@ class CourseRepository {
     }
 
 
-    public function getLastCourseId(): int {
-    $pdo  = $this->db->getConnection();
-    $stmt = $pdo->query(
-                        "SELECT MAX(id) 
-                        FROM courses"
-                        );
-    return (int) $stmt->fetchColumn();
-    }
-
-
     public function load():array{
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->query(
@@ -113,6 +103,14 @@ class CourseRepository {
         ]);
     }
 
+    public function getLastCourseId(): int {
+    $pdo  = $this->db->getConnection();
+    $stmt = $pdo->query(
+                        "SELECT MAX(id) 
+                        FROM courses"
+                        );
+    return (int) $stmt->fetchColumn();
+    }
 
     public function getCourseById(int $id):?Course{
         $pdo    = $this->db->getConnection();

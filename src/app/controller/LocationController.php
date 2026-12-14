@@ -67,10 +67,6 @@ class LocationController{
             return new RedirectResponse('/course_management/public/index.php/admin/location');
     }
 
-    public function changeLocationState(){
-
-    }
-
     private function listAllLocations(){
         return $this->locationRepository->load();
     }

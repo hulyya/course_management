@@ -93,6 +93,32 @@ class RegistrationRepository{
     }
 
 
+    public function loadBySessionId(int $sessionId): array {
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "SELECT
+                                    id,
+                                    user_id,
+                                    session_id,
+                                    registration_state,
+                                    cancelled_at,
+                                    cancellation_reason
+                                FROM registrations
+                                WHERE session_id = :session_id"
+                                );
+
+        $stmt->execute([':session_id' => $sessionId]);
+        $registrations = [];
+
+        while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+            $reg = $this->createRegistrationFromRow($data);
+            if ($reg !== null) {
+                $registrations[] = $reg;
+            }
+        }
+        return $registrations;
+    }
+
 
     /**
      * Summary of update
@@ -133,41 +159,13 @@ class RegistrationRepository{
                                 AND registration_state = 'registered'
                                 ");
 
-    foreach ($registrationIds as $id) {
-        $stmt->execute([
-            ':id'         => (int)$id,
-            ':session_id' => $sessionId
-        ]);
-    }
-}
-
-
-    public function loadBySessionId(int $sessionId): array {
-        $pdo    = $this->db->getConnection();
-        $stmt   = $pdo->prepare(
-                                "SELECT
-                                    id,
-                                    user_id,
-                                    session_id,
-                                    registration_state,
-                                    cancelled_at,
-                                    cancellation_reason
-                                FROM registrations
-                                WHERE session_id = :session_id"
-                                );
-
-        $stmt->execute([':session_id' => $sessionId]);
-        $registrations = [];
-
-        while ($data = $stmt->fetch(\PDO::FETCH_ASSOC)) {
-            $reg = $this->createRegistrationFromRow($data);
-            if ($reg !== null) {
-                $registrations[] = $reg;
-            }
+        foreach ($registrationIds as $id) {
+            $stmt->execute([
+                ':id'         => (int)$id,
+                ':session_id' => $sessionId
+            ]);
         }
-        return $registrations;
     }
-
 
 
     public function getRegistrationByUserId(int $userId){

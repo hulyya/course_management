@@ -109,22 +109,7 @@ class UserRepository{
             ':company_id' => $user->getCompany()->getId()
         ]);
     }
-
-
-    public function changeState(User $user):bool{
-        $pdo    = $this->db->getConnection();
-        $stmt   = $pdo->prepare(
-                                "UPDATE users 
-                                 SET state = :state
-                                 WHERE id = :id"
-                                );
-
-        return $stmt->execute([
-            ':id'       => $user->getId(),
-            ':state'    => $user->getState()
-        ]);
-    }
-
+    
 
     public function getAllTrainer():array{
         $pdo    = $this->db->getConnection();
@@ -137,7 +122,8 @@ class UserRepository{
                                 
                                 LEFT JOIN roles ON users.role_id = roles.id
                                 
-                                WHERE roles.name = 'trainer'"
+                                WHERE roles.name = 'trainer'
+                                AND state = 1"
                                );
 
     $stmt->execute();
@@ -174,7 +160,8 @@ class UserRepository{
                                 
                                 LEFT JOIN roles ON users.role_id = roles.id
                                 
-                                WHERE users.email = :email"
+                                WHERE users.email = :email
+                                AND state = 1"
                                 );
 
         $stmt->execute([':email' => $email]);
@@ -212,7 +199,8 @@ class UserRepository{
 
                                 LEFT JOIN roles ON users.role_id = roles.id
                                 
-                                WHERE users.id = :id"
+                                WHERE users.id = :id
+                                AND state = 1"
                                 );
 
         $stmt->execute([

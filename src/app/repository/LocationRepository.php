@@ -123,6 +123,8 @@ class LocationRepository {
         $stmt ->execute();
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
+
+
     public function getLocationById(int $id){
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(
@@ -156,6 +158,7 @@ class LocationRepository {
         return null;
     }
 
+    
     public function getLocationByIdActivState(int $id){
         $pdo    = $this->db->getConnection();
         $stmt   = $pdo->prepare(

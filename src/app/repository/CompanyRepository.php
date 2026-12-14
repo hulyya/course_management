@@ -151,7 +151,8 @@ class CompanyRepository {
                                 "SELECT
                                     companies.id,
                                     companies.name
-                                FROM companies"
+                                FROM companies
+                                WHERE state = 1"
                                 );
 
         $stmt->execute();
