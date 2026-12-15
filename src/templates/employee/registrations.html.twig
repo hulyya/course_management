@@ -7,17 +7,17 @@
         <h2>Meine Kursanmeldungen:</h2>
     </div>
 
-    {% set activeRegistrations = data.registration|filter(r => r.registrationState != 'cancelled' and r.registrationState != 'storniert') %}
+    {% set activeRegistrations = data.registration|filter(registration => registration.registrationState != 'cancelled' and registration.registrationState != 'storniert') %}
 
     <div>
         {% if activeRegistrations is not empty %}
-            {% for reg in activeRegistrations %}
-                {% set belegt = data.registrationCounts[reg.session.id] ?? 0 %}
-                {% set kapazitaet = reg.session.location.capacity %}
+            {% for userRegistration in activeRegistrations %}
+                {% set belegt = data.registrationCounts[userRegistration.session.id] ?? 0 %}
+                {% set kapazitaet = userRegistration.session.location.capacity %}
 
                 <div>
-                    <h3>{{ reg.session.course.title }}</h3>
-                    <p>{{ reg.session.course.description }}</p>
+                    <h3>{{ userRegistration.session.course.title }}</h3>
+                    <p>{{ userRegistration.session.course.description }}</p>
 
                     <table>
                         <thead>
@@ -33,16 +33,20 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td>{{ reg.session.startTime|date('d.m.Y H:i') }}</td>
-                                <td>{{ reg.session.endTime|date('d.m.Y H:i') }}</td>
-                                <td>{{ reg.session.trainer.firstname }} {{ reg.session.trainer.lastname }}</td>
-                                <td>{{ reg.session.location.room }}</td>
-                                <td>{{ reg.session.location.street }}, {{ reg.session.location.city }}</td>
+                                <td>{{ userRegistration.session.startTime|date('d.m.Y H:i') }}</td>
+                                <td>{{ userRegistration.session.endTime|date('d.m.Y H:i') }}</td>
+                                <td>{{ userRegistration.session.trainer.firstname }} {{ userRegistration.session.trainer.lastname }}</td>
+                                <td>{{ userRegistration.session.location.room }}</td>
+                                <td>{{ userRegistration.session.location.street }}, {{ userRegistration.session.location.city }}</td>
                                 <td>{{ belegt }} / {{ kapazitaet }}</td>
                                 <td>
-                                    <a href="registrations/cancel/{{ reg.id }}">
-                                        <button type="button">Anmeldung stornieren</button>
-                                    </a>
+                                    {% if userRegistration.registrationState == 'attended' %}
+                                        <span>Teilgenommen (Zertifikat per E-Mail erhalten)</span>
+                                    {% else %}
+                                        <a href="registrations/cancel/{{ userRegistration.id }}">
+                                            <button type="button">Anmeldung stornieren</button>
+                                        </a>
+                                    {% endif %}
                                 </td>
                             </tr>
                         </tbody>

@@ -35,13 +35,40 @@ class RegistrationRepository{
         );
     }
 
-    /**
-     * Summary of save
-     * @param Registration $registration
-     * saves a registration to the database
-     */
+
     public function save(Registration $registration){
-        $pdo    = $this->db->getConnection();
+        $pdo        = $this->db->getConnection();
+        $userId     = $registration->getUser()->getId();
+        $sessionId  = $registration->getSession()->getId();
+        $check      = $pdo->prepare(
+                                    "SELECT id 
+                                    FROM registrations 
+                                    WHERE user_id = :user_id 
+                                    AND session_id = :session_id"
+                                    );
+
+        $check->execute([
+            ':user_id'      => $userId,
+            ':session_id'   => $sessionId
+        ]);
+        $existing = $check->fetch(\PDO::FETCH_ASSOC);
+
+        if ($existing) {
+            $stmt   = $pdo->prepare(
+                                    "UPDATE registrations 
+                                    SET 
+                                        registration_state  = :registration_state,
+                                        cancelled_at        = NULL,
+                                        cancellation_reason = NULL
+                                    WHERE id = :id"
+                                    );
+
+            return $stmt->execute([
+                ':registration_state'   => $registration->getRegistrationState(),
+                ':id'                   => $existing['id']
+            ]);
+        }
+
         $stmt   = $pdo->prepare(
                                 "INSERT INTO registrations 
                                     (user_id, 
@@ -54,11 +81,12 @@ class RegistrationRepository{
                                 );
 
         return $stmt->execute([
-            ':user_id'              => $registration->getUser()->getId(),
-            ':session_id'           => $registration->getSession()->getId(),
+            ':user_id'              => $userId,
+            ':session_id'           => $sessionId,
             ':registration_state'   => $registration->getRegistrationState(),
         ]);
     }
+
 
 
 

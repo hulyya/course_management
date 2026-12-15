@@ -14,6 +14,16 @@
         <h3>{{ data.course.title }}</h3>
         <p>{{ data.course.description }}</p>
 
+        {% if data.courseStatus == 'attended' %}
+            <div style="background-color: #e8f5e9; color: #1b5e20;">
+                <strong>Bereits am Kurs teilgenommen:</strong> Ihr Zertifikat finden Sie in Ihren E-Mails.
+            </div>
+        {% elseif data.courseStatus == 'registered' %}
+            <div style="background-color: #e3f2fd; color: #0d47a1;">
+                <strong>Hinweis:</strong> Sie sind für einen Termin dieses Kurses angemeldet.
+            </div>
+        {% endif %}
+
         {% if data.session is not empty %}
             <table>
                 <thead>
@@ -31,6 +41,7 @@
                 {% for session in data.session %}
                     {% set belegt = data.registrationCounts[session.id] ?? 0 %}
                     {% set kapazitaet = session.location.capacity %}
+                    {% set state = data.registrationStates[session.id] ?? null %}
 
                     <tr>
                         <td>{{ session.startTime|date('d.m.Y H:i') }}</td>
@@ -38,21 +49,27 @@
                         <td>{{ session.trainer.firstname }} {{ session.trainer.lastname }}</td>
                         <td>{{ session.location.room }}</td>
                         <td>{{ session.location.street }}, {{ session.location.city }}</td>
-                        
                         <td>{{ belegt }} / {{ kapazitaet }}</td>
                         
-                    <td>
-                        {% if belegt >= kapazitaet %}
-                            <button type="button" disabled>Ausgebucht</button>
-                        {% else %}
-                        <form action="/course_management/public/index.php/employee/registration/enroll/{{ session.id }}" 
-                            method="post" 
-                            onsubmit="return confirm('Kurs wirklich anmelden?');">
-                            <button type="submit">Anmelden</button>
-                        </form>
-                        {% endif %}
-                    </td>
-
+                        <td>
+                            {% if state == 'attended' %}
+                                <button type="button" disabled>Teilgenommen</button>
+                            {% elseif state == 'registered' %}
+                                <button type="button" disabled>Angemeldet</button>
+                            {% elseif data.courseStatus == 'attended' %}
+                                <button type="button" disabled>Kurs bereits besucht</button>
+                            {% elseif data.courseStatus == 'registered' %}
+                                <button type="button" disabled>Gesperrt</button>
+                            {% elseif belegt >= kapazitaet %}
+                                <button type="button" disabled>Ausgebucht</button>
+                            {% else %}
+                                <form action="/course_management/public/index.php/employee/registration/enroll/{{ session.id }}" 
+                                      method="post" 
+                                      onsubmit="return confirm('Kurs wirklich anmelden?');">
+                                    <button type="submit">Anmelden</button>
+                                </form>
+                            {% endif %}
+                        </td>
                     </tr>
                 {% endfor %}
                 </tbody>

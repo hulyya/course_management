@@ -238,16 +238,16 @@ class UserRepository{
         $data = $stmt->fetch(\PDO::FETCH_ASSOC);
         if($data){
             return new User( 
-                $data['state'], 
+                (bool) $data['state'], 
                 $data['firstname'], 
                 $data['lastname'], 
                 $data['email'], 
                 '',
                 $data['role'] ?? 'Unbekannt',
                 $this->companyRepository->getCompanyById((int) $data['company_id']),
-                $data['id'],
                 null,
-                null
+                null,
+                (int) $data['id']
             );
         }
         return null;

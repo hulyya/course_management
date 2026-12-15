@@ -108,14 +108,37 @@ class CourseController {
         foreach ($session as $data) {
             $registrationCounts[$data->getId()] = $this->registrationRepository->countActiveRegistrationsBySessionId($data->getId());
         }
+
+        $userId = $request->getSession()->get('user_id');
+        $userRegistrations = $this->registrationRepository->getRegistrationByUserId($userId);
+        $registrationStates = [];
+        $courseState = null;
+        foreach ($userRegistrations as $registration) {
+            $regSession = $registration->getSession();
+            $state      = $registration->getRegistrationState();
+            $registrationStates[$regSession->getId()] = $state;
+
+            if ($regSession->getCourse()->getId() === $course->getId()) {
+                if ($state === 'attended') {
+                    $courseState = 'attended';
+                } elseif ($state === 'registered' && $courseState !== 'attended') {
+                    $courseState = 'registered';
+                }
+            }
+        }
+
         $view = new EmployeeCourseDetails();
         $view->setData([
             'course'             => $course,
             'session'            => $session,
-            'registrationCounts' => $registrationCounts
+            'registrationCounts' => $registrationCounts,
+            'registrationStates' => $registrationStates,
+            'courseStatus'       => $courseState
         ]);
         return new Response($view->render());
     }
+
+
     
     /**
      * TRAINER

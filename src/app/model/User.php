@@ -65,10 +65,10 @@ class User {
     public function getCompany(): Company {
         return $this->company;
     }
-    public function getResetToken():String{
+    public function getResetToken():?String{
         return $this->resetToken;
     }
-    public function getResetTokenExpiresAt():DateTime{
+    public function getResetTokenExpiresAt():?DateTime{
         return $this->resetTokenExpiresAt;
     }
     

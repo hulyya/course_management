@@ -70,6 +70,7 @@ class RegistrationController{
         $courseId = $sessionId->getCourse()->getId();
         return new RedirectResponse('/course_management/public/index.php/employee/course/details/' . $courseId);
     }
+    
     public function cancelRegistrationSite(Request $request, $id): Response{
         $registration = $this->registrationRepository->getRegistrationById($id);
         $view = new EmployeeRegistrationCancel();
