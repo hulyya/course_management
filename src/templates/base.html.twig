@@ -10,6 +10,12 @@
     {% endblock %}
     
     <main>
+        {% for msg in flash %}
+            <div class="flash flash-{{ msg.type }}">
+                {{ msg.message }}
+            </div>
+        {% endfor %}
+
         {% block body %}{% endblock %}
     </main>
 

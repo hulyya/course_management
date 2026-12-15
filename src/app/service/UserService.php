@@ -11,7 +11,7 @@ class UserService{
     private string $baseUrl;
     public function __construct(){
         $this->userRepository = new UserRepository();
-        $this->baseUrl = Yaml::parseFile(dirname(__DIR__, 3) . '/config/mail.yaml')['mail']['base_url'];
+        $this->baseUrl = Yaml::parseFile(dirname(__DIR__, 3) . '/config/mail.yaml')['app']['base_url'];
     }
 
     public function inviteUser(User $user): string{

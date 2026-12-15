@@ -59,7 +59,7 @@ class UserController{
         return new Response($view->render());
     }
 
-    public function createUser(Request $request){
+    public function createUser(Request $request): Response{
         $firstname = trim((string) $request->request->get('firstname'));
         $lastname  = trim((string) $request->request->get('lastname'));
         $email     = trim((string) $request->request->get('email'));
@@ -67,26 +67,32 @@ class UserController{
         $companyId = $request->request->get('company_id');
         $status    = $request->request->has('status');
 
-        if ($firstname !== '' && $lastname !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && $roleId && $companyId) {
-            $companyObj = $this->companyRepository->getCompanyById($companyId);
-            $user       = new User($status, $firstname, $lastname, $email, '', $roleId, $companyObj);
+        if ($firstname === '' || $lastname === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$roleId || !$companyId) {
+            FlashMessage::error('Bitte alle Felder korrekt ausfüllen und eine gültige E-Mail-Adresse eingeben.');
+            return new RedirectResponse('/course_management/public/index.php/admin/user/create');
+        }
+        $companyObj = $this->companyRepository->getCompanyById($companyId);
+        $user       = new User($status, $firstname, $lastname, $email, '', $roleId, $companyObj);
+        $activationLink = $this->userService->inviteUser($user);
 
-            $activationLink = $this->userService->inviteUser($user);
+        $emailView = new Invitation();
+        $emailView->setData([
+            'firstname'      => $firstname,
+            'activationLink' => $activationLink,
+        ]);
 
-            $emailView = new Invitation();
-            $emailView->setData([
-                'firstname'      => $firstname,
-                'activationLink' => $activationLink,
-            ]);
-            $htmlBody = $emailView->render();
-
+        try {
             $this->mailerService->sendHtmlMail(
                 $email,
                 'Dein neuer Account – Passwort festlegen',
-                $htmlBody
+                $emailView->render()
             );
+        } catch (TransportExceptionInterface $e) {
+            FlashMessage::error('Benutzer wurde angelegt, die Einladungsmail konnte aber nicht gesendet werden.');
             return new RedirectResponse('/course_management/public/index.php/admin/user');
         }
+        FlashMessage::success('Benutzer wurde eingeladen.');
+        return new RedirectResponse('/course_management/public/index.php/admin/user');
     }
 
     public function editUser(Request $request, $id){ 

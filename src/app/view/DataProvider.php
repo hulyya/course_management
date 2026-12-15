@@ -1,6 +1,9 @@
 <?php
 namespace src\app\view;
+
+use src\app\core\FlashMessage;
 use Symfony\Component\HttpFoundation\Session\Session;
+
 class DataProvider{
     private static ?Session $session = null;
 
@@ -10,8 +13,8 @@ class DataProvider{
 
     public function getGlobalData():array{
         return[
-            'user_role' => self::$session?->get('role')
+            'user_role' => self::$session?->get('role'),
+            'flash'     => FlashMessage::get()
         ];
     }
 }
-?>

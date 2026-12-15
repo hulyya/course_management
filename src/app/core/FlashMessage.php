@@ -1,25 +1,20 @@
 <?php
 namespace src\app\core;
 
-use Symfony\Component\HttpFoundation\Session\Session;
-
 class FlashMessage
 {
-    private static ?Session $session = null;
-
-    public static function setSession(Session $session): void{
-        self::$session = $session;
-    }
-
     public static function success(string $message): void{
-        self::$session->getFlashBag()->add('success', $message);
+        $_SESSION['flash'][] = ['type' => 'success', 'message' => $message];
     }
 
     public static function error(string $message): void{
-        self::$session->getFlashBag()->add('error', $message);
+        $_SESSION['flash'][] = ['type' => 'error', 'message' => $message];
     }
 
     public static function get(): array{
-        return self::$session->getFlashBag()->all();
+        $messages = $_SESSION['flash'] ?? [];
+        unset($_SESSION['flash']);
+
+        return $messages;
     }
 }
