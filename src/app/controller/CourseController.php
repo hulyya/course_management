@@ -101,6 +101,7 @@ class CourseController {
         ]);
         return new Response($view->render());
     }
+    
     public function employeeCourseDetailSite(Request $request, $id): Response {
         $course  = $this->showCourse($id);
         $session = $this->listAllActivSessions($id);

@@ -85,7 +85,10 @@ class CourseSessionRepository {
         $stmt   = $pdo->prepare(
                                 "SELECT * 
                                 FROM course_sessions 
-                                WHERE course_id = :course_id AND state = 1"
+                                WHERE course_id = :course_id 
+                                AND state = 1
+                                AND start_time > NOW()
+                                ORDER BY start_time ASC"
                                 );
 
         $stmt->execute([
