@@ -8,11 +8,13 @@ use src\app\view\email\Invitation;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use src\app\model\User;
 use src\app\repository\CompanyRepository;
 use src\app\repository\UserRepository;
 use src\app\service\MailerService;
 use src\app\service\UserService;
+use src\app\core\FlashMessage;
 
 class UserController{
 
@@ -27,7 +29,6 @@ class UserController{
         $this->userService = new UserService();
         $this->mailerService = new MailerService();
     }
-    
 
     public function adminUserSite():Response{
         $user = $this->listAllUsers();
@@ -58,7 +59,6 @@ class UserController{
         return new Response($view->render());
     }
 
-
     public function createUser(Request $request){
         $firstname = trim((string) $request->request->get('firstname'));
         $lastname  = trim((string) $request->request->get('lastname'));
@@ -67,12 +67,11 @@ class UserController{
         $companyId = $request->request->get('company_id');
         $status    = $request->request->has('status');
 
-
         if ($firstname !== '' && $lastname !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && $roleId && $companyId) {
             $companyObj = $this->companyRepository->getCompanyById($companyId);
             $user       = new User($status, $firstname, $lastname, $email, '', $roleId, $companyObj);
 
-            $activationLink = $this->userService->createUserWithInvitationToken($user);
+            $activationLink = $this->userService->inviteUser($user);
 
             $emailView = new Invitation();
             $emailView->setData([

@@ -1,0 +1,5 @@
+mailer:
+  dsn: 'smtp://6b030497ee1586:afcdeace7f1663@sandbox.smtp.eu.mailtrap.io:2525'
+  from: 'noreply@diakonie-campus.de'
+app: 
+  base_url: 'http://localhost/course_management/public/index.php'
