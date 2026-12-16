@@ -16,13 +16,20 @@ class UserService{
 
     public function inviteUser(User $user): string{
         $token = bin2hex(random_bytes(32));
-
         $user->setPassword(password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT));
         $user->setResetToken($token);
         $user->setResetTokenExpiresAt(new \DateTime('+24 hours'));
 
         $this->userRepository->save($user);
         return $this->baseUrl . '/set-password?token=' . $token;
+    }
+
+    public function resetUserPassword(User $user):string{
+        $token = bin2hex(random_bytes(32));
+        $user->setResetToken($token);
+        $user->setResetTokenExpiresAt(new \DateTime('+24 hours'));
+        $this->userRepository->updateResetToken($user);
+        return $this->baseUrl. '/reset-password?token='. $token;
     }
     
     public function isTokenValid(string $token): bool{

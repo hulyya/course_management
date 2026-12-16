@@ -24,8 +24,6 @@
                 <input type="email" id="email" name="email" value="{{ data.user.email }}" required>
             </div>
 
-            <hr>
-
             <div>
                 <label for="role">Rolle:</label>
                 <select id="role" name="role" required>
@@ -53,5 +51,12 @@
                 <button type="submit">Speichern</button>
             </p>
         </form>
+
+        <form action="/course_management/public/index.php/admin/user/reset-password/{{ data.user.id }}" 
+              method="POST"
+              onsubmit="return confirm('Neuen Passwort-Link an {{ data.user.email }} senden?');">
+            <button type="submit">Neues Passwort anfordern</button>
+        </form>
+
     </div>
 {% endblock %}

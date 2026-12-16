@@ -137,6 +137,23 @@ class UserRepository{
         ]);
     }
 
+    public function updateResetToken(User $user){
+        $pdo    = $this->db->getConnection();
+        $stmt   = $pdo->prepare(
+                                "UPDATE users
+                                SET 
+                                    reset_token = :reset_token,
+                                    reset_token_expires_at = :reset_token_expires_at
+                                WHERE id = :id"
+                                );
+    
+        return $stmt->execute([
+            ':id'                       => $user->getId(),
+            ':reset_token'              => $user->getResetToken(),
+            ':reset_token_expires_at'   => $user->getResetTokenExpiresAt()?->format('Y-m-d H:i:s')
+        ]);
+    }
+
 
     public function getAllTrainer():array{
         $pdo    = $this->db->getConnection();

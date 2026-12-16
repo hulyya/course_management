@@ -15,6 +15,7 @@ use src\app\repository\UserRepository;
 use src\app\service\MailerService;
 use src\app\service\UserService;
 use src\app\core\FlashMessage;
+use src\app\view\email\ResetPassword;
 
 class UserController{
 
@@ -111,6 +112,30 @@ class UserController{
             $this->userRepository->update($user);
             return new RedirectResponse('/course_management/public/index.php/admin/user/edit/' . $id);
         }
+        return new RedirectResponse('/course_management/public/index.php/admin/user/edit/' . $id);
+    }
+
+    public function resetPassword(Request $request, $id):Response{
+        $user = $this->userRepository->getUserById($id);
+        $resetLink = $this->userService->resetUserPassword($user);
+        $emailView = new ResetPassword();
+        
+        $emailView->setData([
+            'firstname'      => $user->getFirstname(),
+            'activationLink' => $resetLink,
+        ]);
+
+        try{
+            $this->mailerService->sendHtmlMail(
+                $user->getEmail(), 
+                'Neues Passwort erstellen',
+                $emailView->render()
+            );
+        } catch (TransportExceptionInterface $e) {
+            FlashMessage::error('Die Passwort-Reset-Mail konnte nicht gesendet werden.');
+            return new RedirectResponse('/course_management/public/index.php/admin/user/edit/' . $id);
+        }
+        FlashMessage::success('E-Mail wurde versendet!.');
         return new RedirectResponse('/course_management/public/index.php/admin/user/edit/' . $id);
     }
     

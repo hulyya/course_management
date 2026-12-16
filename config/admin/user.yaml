@@ -27,3 +27,8 @@ admin_user_edit_save:
     path: /user/edit/save/{id}
     controller: src\app\controller\UserController::editUser
     methods: [POST]
+
+admin_user_reset_password:
+    path: /user/reset-password/{id}
+    controller: src\app\controller\UserController::resetPassword
+    methods: [POST]
