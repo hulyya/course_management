@@ -1,0 +1,6 @@
+database:
+  host: localhost
+  dbname: course_management
+  username: root
+  password: ''
+  charset: utf8mb4
