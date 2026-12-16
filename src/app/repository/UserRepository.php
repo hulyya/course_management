@@ -148,7 +148,7 @@ class UserRepository{
                                 );
     
         return $stmt->execute([
-            ':id'                       => $user->getId(,
+            ':id'                       => $user->getId(),
             ':reset_token'              => $user->getResetToken(),
             ':reset_token_expires_at'   => $user->getResetTokenExpiresAt()?->format('Y-m-d H:i:s')
         ]);

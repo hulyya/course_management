@@ -1,8 +1,33 @@
 # Kursverwaltungssystem 
 
 
+![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E?logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css&logoColor=white)
+![Twig](https://img.shields.io/badge/Twig-Templates-8BC34A?logo=twig&logoColor=white)
+
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
+![Symfony](https://img.shields.io/badge/Symfony_Components-000000?logo=symfony&logoColor=white)
+![Composer](https://img.shields.io/badge/Composer-885630?logo=composer&logoColor=white)
+
+![Git](https://img.shields.io/badge/Git-F05032?logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)
+
+
+
+## Inhaltsverzeichnis
+
+- [Über das Projekt](#über-das-projekt)
+- [Voraussetzungen & Installation](#voraussetzungen--installation)
+- [Projektstruktur](#projektstruktur)
+- [Architektur](#architektur)
+- [OOP](#oop)
+- [Funktionen](#funktionen)
+- [Weiterentwicklung](#weiterentwicklung)
 
 ## Über das Projekt
+
 
 
 Dieses Projekt ist ein webbasiertes **Kursverwaltungssystem** für interne Schulungen der *Diakonie am Campus*. Es digitalisiert und vereinfacht die gesamte Organisation von der Kursplanung bis zur Teilnahmebestätigung. 
@@ -103,8 +128,8 @@ Damit du dich schneller zurechtfindest, hier ein Aufbau der Projekt-Ordnerstrukt
 ├──database/                # SQL-Dump zum Importieren in phpMyAdmin
 ├── public/
 │   ├── assets/
-│   │   ├── css/            # Eigene Stylesheets
-│   │   └── js/             # Eigenes JavaScript
+│   │   ├── css/            # Stylesheets
+│   │   └── js/             # JavaScript
 │   └── index.php           # Einstiegspunkt der Anwendung
 ├── src/
 │   ├──app/
@@ -202,4 +227,11 @@ Ergänzend zu den grundlegenden OOP-Konzepten orientiert sich die Klassenstruktu
 
 * **Dependency Inversion**: Abhängigkeiten sollen möglichst auf Abstraktionen statt auf konkrete Implementierungen ausgerichtet sein.
 
+
+
+## Funktionen
+coming soon...
+
 ## Weiterentwicklung
+
+coming soon...

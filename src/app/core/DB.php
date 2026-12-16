@@ -7,7 +7,7 @@ class DB {
     private ?\PDO $connection = null;
 
     public function __construct() {
-        $config = Yaml::parseFile(dirname(__DIR__, 3) . '/config/db.yaml')['database'];
+        $config = Yaml::parseFile(dirname(__DIR__, 3) . '/config/database.yaml')['database'];
 
         $servername = $config['host'];
         $username   = $config['username'];
