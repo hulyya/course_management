@@ -112,7 +112,7 @@ class UserRepository{
 
         return $stmt->execute([
             ':id'         => $user->getId(),
-            ':state'      => (int) $user->getState(),
+            ':state'      => $user->getState() ? 1:0,
             ':firstname'  => $user->getFirstname(),
             ':lastname'   => $user->getLastname(),
             ':email'      => $user->getEmail(),
@@ -242,11 +242,8 @@ class UserRepository{
                                     users.company_id,
                                     roles.name AS role
                                 FROM users
-
                                 LEFT JOIN roles ON users.role_id = roles.id
-                                
-                                WHERE users.id = :id
-                                AND state = 1"
+                                WHERE users.id = :id"
                                 );
 
         $stmt->execute([

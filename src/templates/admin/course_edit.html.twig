@@ -20,8 +20,8 @@
                 <label for="description">Beschreibung:</label>
                 <input type="text" id="description" name="description" value="{{ data.course.description }}" required>
 
-                <label for="status">Aktiv:</label>
-                <input type="checkbox" id="status" name="status" value="1" {{ data.course.state ? 'checked' }}>
+                <label for="state">Aktiv:</label>
+                <input type="checkbox" id="state" name="state" value="1" {% if data.course.state %}checked{% endif %}>
             </div>
 
             <hr>

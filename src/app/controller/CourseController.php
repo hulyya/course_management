@@ -180,16 +180,17 @@ class CourseController {
 
 
     public function createCourse(Request $request) {
+        $state       = $request->request->has('state');
         $title       = trim($request->request->get('title', ''));
         $description = trim($request->request->get('description', ''));
 
-        $course = new Course($title, $description, true, []);
+        $course = new Course($title, $description, $state);
         $this->courseRepository->save($course);
         $courseObj = $this->courseRepository->getCourseById($this->courseRepository->getLastCourseId());
 
         foreach ($request->request->all('new_sessions') as $data) {
             $session = new CourseSession(
-                (bool) $data['state'],
+                (bool) ($data['state']?? false),
                 new \DateTime(trim($data['start_time'])),
                 new \DateTime(trim($data['end_time'])),
                 $this->userRepository->getUserById((int) $data['trainer_id']),
@@ -203,9 +204,11 @@ class CourseController {
 
 
     public function editCourse(Request $request, $id){
+        $state       = $request->request->has('state');
         $title       = trim($request->request->get('title'));
         $description = trim($request->request->get('description'));
-        $course = new Course($title, $description, true, [],(int) $id);
+        $course = new Course($title, $description, $state, null ,$id);
+
         $this->courseRepository->update($course);
         $courseObj = $this->courseRepository->getCourseById($id);
         $sessionRepo  = $this->courseSessionRepository;

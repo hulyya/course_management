@@ -23,11 +23,10 @@
 - [Projektstruktur](#projektstruktur)
 - [Architektur](#architektur)
 - [OOP](#oop)
-- [Funktionen](#funktionen)
+- [Funktionen](#funktionen)   
 - [Weiterentwicklung](#weiterentwicklung)
 
 ## Über das Projekt
-
 
 
 Dieses Projekt ist ein webbasiertes **Kursverwaltungssystem** für interne Schulungen der *Diakonie am Campus*. Es digitalisiert und vereinfacht die gesamte Organisation von der Kursplanung bis zur Teilnahmebestätigung. 

@@ -81,7 +81,6 @@ class UserController{
             'firstname'      => $firstname,
             'activationLink' => $activationLink,
         ]);
-
         try {
             $this->mailerService->sendHtmlMail(
                 $email,
@@ -102,13 +101,13 @@ class UserController{
         $email     = trim((string) $request->request->get('email'));
         $roleId    = (string) $request->request->get('role');
         $companyId = (int) $request->request->get('company_id');
-        $status    = $request->request->has('status');
+        $state    = $request->request->has('state');
 
         if ($firstname !== '' && $lastname !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && $roleId !== '' && $companyId > 0) {
             $existingUser = $this->userRepository->getUserById($id);
             $companyObj   = $this->companyRepository->getCompanyById($companyId);
 
-            $user = new User($status, $firstname, $lastname, $email, $existingUser->getPassword(), $roleId, $companyObj, (int) $id);
+            $user = new User($state, $firstname, $lastname, $email, $existingUser->getPassword(), $roleId, $companyObj, null, null, (int) $id);
             $this->userRepository->update($user);
             return new RedirectResponse('/course_management/public/index.php/admin/user/edit/' . $id);
         }

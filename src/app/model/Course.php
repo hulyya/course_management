@@ -6,9 +6,15 @@ class Course{
     private string $title;
     private string $description;
     private bool $state;
-    private array $course_sessions;
+    private ?array $course_sessions;
 
-    function __construct(string $title, string $description, bool $state, array $course_sessions, ?int $id = null) {
+    function __construct(
+        string $title, 
+        string $description, 
+        bool $state, 
+        ?array $course_sessions = null, 
+        ?int $id = null) {
+        
         $this->id = $id;
         $this->title = $title;
         $this->description = $description;
@@ -55,12 +61,5 @@ class Course{
     public function setCourseSessions(array $course_sessions): void {
         $this->course_sessions = $course_sessions;
     }
-
-
-
-    
-
-
 }
-
 ?>

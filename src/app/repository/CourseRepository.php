@@ -91,13 +91,15 @@ class CourseRepository {
         $stmt   = $pdo->prepare(
                                 "UPDATE courses 
                                 SET 
-                                    title = :title, 
+                                    state       = :state,
+                                    title       = :title, 
                                     description = :description 
                                 WHERE id = :id"
                                 );
 
         return $stmt->execute([
             ':id'           => $course->getId(),
+            ':state'        => $course->getState(),
             ':title'        => $course->getTitle(),
             ':description'  => $course->getDescription()
         ]);
